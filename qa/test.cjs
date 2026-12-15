@@ -1,0 +1,187 @@
+const { chromium } = require('playwright');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const url = process.env.QA_URL || 'http://127.0.0.1:' + (process.env.PORT || 4185) + '/';
+const result = [];
+const log = (message) => { result.push(message); console.log(message); };
+const errors = [];
+const source = process.argv[2] ? fs.readFileSync(process.argv[2],'utf-8').split(/\r?\n/) : null;
+const clean = str => str.replace(/\s+/gu,' ').trim();
+const element = (pg, selector) => pg.locator(selector).first();
+
+async function visit(browser,width,height,options={}) {
+  const page = await browser.newPage({viewport:{width,height},reducedMotion:'reduce', ...options});
+  page.setDefaultTimeout(14500);
+  page.on('pageerror',err=>errors.push(err.message));
+  page.on('response',resp=>{if(resp.status()>=400) errors.push(resp.status()+' '+resp.url())});
+  await page.goto(url);
+  await page.evaluate(()=>document.fonts.ready);
+  return page;
+}
+
+async function checkText(page) {
+  const info = await page.evaluate(()=>({
+    body:document.body.textContent,
+    prologue:document.querySelector('.foreword').textContent+' '+document.getElementById('read').textContent,
+    all:[...document.querySelectorAll('.scene .screen img')].map(img=>img.getAttribute('src')),
+    txt:[...document.fonts].map(f=>f.family.replace(/["']/g,'')),
+    faq:document.querySelectorAll('details').length,
+    faces:document.querySelectorAll('.notification li').length,
+    price:(document.body.textContent.replace(/\s+/gu,' ').match(/7 000 ₽/g)||[]).length
+  }));
+  assert.deepEqual([...new Set(info.txt)].sort(),['Onest','Polnoch']);
+  assert.deepEqual([info.all.length,info.faq,info.faces,info.price],[31,7,11,1]);
+  if(source) {
+    assert.equal(clean(info.prologue),clean(source.slice(49,77).join(' ')));
+    const copy=clean(info.body);
+    for(const n of [22,23,24,25,26,...Array.from({length:11},(_,n)=>28+n),40,41,42,43,44,45,80,81,82,83,84,85,...Array.from({length:15},(_,n)=>87+n)]) {
+      assert.ok(copy.includes(clean(source[n-1].replace(/^• /,''))),'Source mismatch '+n);
+    }
+    const script = fs.readFileSync(path.resolve(__dirname,'../script.js'),'utf8');
+    for (const n of [19,20]) {
+      const expected = [...source[n-1].matchAll(/«([^«»]+\?)»/gu)].map(match=>match[1]);
+      assert.equal(expected.length,5);
+      assert.ok(expected.every(phrase=>clean(script).includes(clean(phrase))));
+    }
+    log('Copy matches the supplied text, including all 28 paragraphs and cover thoughts');
+  }
+  log('Two font families, 31 scene images, seven answers, eleven questions, one course price');
+}
+
+async function action(page, selector) {
+  const el=element(page,selector);
+  await el.click();
+  await page.waitForTimeout(70);
+}
+
+async function exercise(browser,w,h) {
+  const page=await visit(browser,w,h);
+  if(w>700) await checkText(page);
+  assert(!await page.evaluate(()=>performance.getEntriesByType('resource').some(r=>/mp3|mp4/.test(r.name))));
+  const get = selector => element(page,selector);
+  const click = selector => action(page,selector);
+  const jump=selector=>get(selector).evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
+  const order=await page.evaluate(()=>[...document.querySelectorAll('main section')].map(e=>e.id));
+  assert.deepEqual(order,['cover','story','thoughts','research','inside','prologue','questions']);
+  assert.equal(await page.locator('.together img').count(),1);
+  assert.equal(await page.locator('#cover button, #thoughts button, #inside button, .cover a, output').count(),0);
+  assert.equal(await get('.dock time').getAttribute('datetime'),'2026-12-23');
+  assert.match(await get('.dock').innerText(),/Продажи открыты/);
+  const seq=await page.evaluate(()=>['#prologue-title','.foreword','.reader-nav','#read h3'].map(sel=>document.querySelector(sel).getBoundingClientRect()));
+  assert(seq.every((el,i,els)=>!i||el.top>=els[i-1].bottom-1));
+  assert.equal(await get('.his').evaluate(n=>getComputedStyle(n).opacity),'1');
+  for(const selector of ['#buy','#present']) {
+    const href=await get(selector).getAttribute('href');
+    if(/^https:\/\//.test(href))continue;
+    await click(selector);
+    assert(await get('dialog').isVisible());
+    const address=decodeURIComponent(await get('#contact').getAttribute('href'));
+    assert(address.startsWith('mailto:support@n-e-n.ru'));
+    assert(address.includes(selector==='#buy'?'оплату':'оформление подарка'));
+    await page.keyboard.press('Escape');
+    assert(!await get('dialog').isVisible());
+  }
+  await jump('#prologue');
+  assert(await get('#read').isVisible());
+  await jump('.drawer .beat:nth-of-type(2)');
+  const original = await page.evaluate(()=>scrollY);
+  assert(Math.abs((await get('.reader-nav').boundingBox()).y)<1);
+  await click('#fold');assert(!await get('#read').isVisible());
+  await click('#fold');assert(await get('#read').isVisible());
+  const restored = await page.evaluate(()=>scrollY);
+  assert(Math.abs(original-restored)<3,'Restore '+original+' to '+restored);
+  log(w+' single image, intro and section order, sales, accessible mode, restored bookmark');
+  await click('#listen-tab');
+  await page.waitForFunction(()=>document.querySelector('audio').duration>470);
+  assert(!await page.evaluate(()=>performance.getEntriesByType('resource').some(r=>r.name.endsWith('mp4'))));
+  await click('.play-audio');
+  await page.waitForFunction(()=>document.querySelector('audio').currentTime>.15);
+  await click('.speed');
+  await click('[data-seek="15"]');
+  await click('.play-audio');
+  const current = await get('audio').evaluate(n=>[n.currentTime,n.playbackRate,n.paused]);
+  assert(current[0]>15&&current[1]===1.25&&current[2]);
+  await click('#watch-tab');
+  await page.waitForFunction(()=>document.querySelector('video').readyState>=1);
+  const time = await get('video').evaluate(n=>n.currentTime);
+  assert(Math.abs(current[0]-time)<.3, 'Video position '+time+' should be '+current[0]);
+  await get('video').evaluate(n=>n.play());
+  await page.waitForFunction(t=>document.querySelector('video').currentTime>t+.1,time);
+  await click('#listen-tab');
+  assert(await get('video').evaluate(n=>n.paused));
+  assert((await get('audio').evaluate(n=>n.currentTime))>time);
+  await click('#read-tab');
+  assert(Math.abs(original - await page.evaluate(()=>scrollY))<3);
+  log(w+' audio, speed, seek, video, pause and playback position handoff');
+  for(let n=1;n<8;n++) {
+    const d='.answers details:nth-child('+n+')';
+    await get(d).evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));
+    await click(d+' summary');
+    assert(await get(d+' p').isVisible());
+    await click(d+' summary');
+    assert(!await get(d+' p').isVisible());
+  }
+  await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
+  assert((await get('footer nav').boundingBox()).y+38 < (await get('.dock').boundingBox()).y);
+  log(w+' all FAQ and visible footer links');
+  await page.close();
+}
+
+async function normal(browser) {
+  const page=await visit(browser,390,844,{reducedMotion:'no-preference'});
+  const pg = selector=>element(page,selector);
+  const image = await pg('.together img').boundingBox();
+  assert(image && image.width===390);
+  assert(!await pg('.portrait').isVisible());
+  assert((await pg('.hers').boundingBox()).x>=194);
+  assert((await pg('.his').boundingBox()).x<60);
+  const voice = which=>pg('.'+which).evaluate(el=>Number(getComputedStyle(el).opacity));
+  assert.equal(await voice('hers'),1);
+  assert.equal(await voice('his'),0);
+  await page.waitForFunction(()=>document.querySelector('#cover .his.lit')!==null);
+  await page.waitForTimeout(770);
+  assert.equal(await voice('hers'),0);
+  assert.equal(await voice('his'),1);
+  assert.deepEqual(await pg('.together img').boundingBox(),image);
+  await page.waitForSelector('.binding.ready');
+  const st = async fraction=>{
+    await page.evaluate(f=>scrollTo(0,innerHeight*f),fraction);
+    await page.waitForTimeout(140);
+    return pg('.binding canvas').evaluate(c=>c.toDataURL('image/jpeg',.4).length);
+  };
+  const closed=await st(.52), opened=await st(.85), later=await st(1.25);
+  assert.equal(new Set([closed,opened,later]).size,3);
+  assert.equal(await st(.52),closed);
+  await st(0);
+  assert.deepEqual(await pg('.together img').boundingBox(),image);
+  log('Reversible book and still cover');
+  await pg('#thoughts').evaluate(n=>n.scrollIntoView({behavior:'instant',block:'center'}));
+  const lit=()=>pg('.notification li.lit').textContent();
+  const before=await lit();
+  await page.waitForFunction(text=>document.querySelector('.notification li.lit')?.textContent!==text,before);
+  assert.notEqual(await lit(),before);
+  await pg('.figures').evaluate(n=>n.scrollIntoView({behavior:'instant',block:'center'}));
+  assert.deepEqual(await page.locator('.number').allTextContents(),['250','37','51']);
+  await pg('.fan').evaluate(n=>n.scrollIntoView({behavior:'instant',block:'center'}));
+  await page.waitForTimeout(150);
+  assert(Number(await pg('.fan').evaluate(el=>el.style.getPropertyValue('--spread')))>.5);
+  await pg('.maxim .beat:nth-child(2)').evaluate(n=>n.scrollIntoView({behavior:'instant',block:'center'}));
+  await page.waitForTimeout(160);
+  assert.equal(await pg('.maxim .screen img.active').getAttribute('src'),'img/35.jpg');
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.waitForTimeout(150);
+  assert.equal(await pg('.table').evaluate(n=>getComputedStyle(n).position),'relative');
+  assert.equal(await page.locator('.notification li').evaluateAll(nodes=>nodes.every(n=>getComputedStyle(n).opacity==='1')), true);
+  log('Alternating still scene, questions, research, motion and live reduced motion switch');
+  await page.close();
+}
+
+(async()=>{
+  const browser = await chromium.launch({channel:'chrome',headless:true});
+  try {
+    await Promise.all([normal(browser),exercise(browser,1440,900),exercise(browser,390,844)]);
+    assert.deepEqual(errors,[]);
+    log('No page or HTTP errors');
+  } finally { await browser.close(); }
+})().catch(err=>{console.error(err.message.slice(0,600),err.stack.split('\n').slice(-5)); console.log(errors);process.exitCode=1;});
