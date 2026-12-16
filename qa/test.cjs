@@ -107,7 +107,7 @@ async function exercise(browser,w,h) {
   log(w+' single image, intro and section order, sales, accessible mode, restored bookmark');
   await click('#listen-tab');
   await page.waitForFunction(()=>document.querySelector('audio').duration>470);
-  assert(!await page.evaluate(()=>performance.getEntriesByType('resource').some(r=>r.name.endsWith('mp4'))));
+  assert(!await page.evaluate(()=>performance.getEntriesByType('resource').some(r=>new URL(r.name).pathname.endsWith('.mp4'))));
   await click('.play-audio');
   await page.waitForFunction(()=>document.querySelector('audio').currentTime>.15);
   await click('.speed');
