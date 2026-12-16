@@ -38,6 +38,9 @@ async function checkText(page) {
   assert.deepEqual([info.art.length,info.faq,info.faces,info.price],[8,9,11,1]);
   assert.equal(info.heading,'Соседи по постели');
   assert.equal(clean(info.subtitle),'Курс о том, как остаться любовниками, если стали родителями');
+  assert.deepEqual((await page.locator('#questions h2').allTextContents()).map(clean),['Популярные вопросы']);
+  assert.equal(await page.locator('#questions .answers').count(),1);
+  assert.equal(await page.locator('#questions .answers > details').count(),9);
   for(const name of [info.title,info.social]) assert(name.includes(info.heading));
   assert.equal(await page.locator('.foreword > p + figure:has(img) + p').count(),1);
   assert.equal(await page.locator('#read > p + figure:has(img) + p').count(),7);
@@ -202,11 +205,23 @@ async function mobileLayout(browser) {
   await page.waitForSelector('.binding.ready');
   const metrics=await page.evaluate(()=>{
     const box=el=>el.getBoundingClientRect();
+    const rect=selector=>box(document.querySelector(selector));
     const paras=[...document.querySelectorAll('.story p')].map(box);
     const table=document.querySelector('.table');
     const book=table.querySelector('.binding');
     const veil=parseFloat(getComputedStyle(table,'::before').height);
+    const answer=rect('#thoughts .answer');
+    const picture=rect('.together img');
+    const roots=['.his i','.hers i'].map(selector=>{
+      const {x,y,width,height}=rect(selector);
+      return [(x+width/2-picture.left)/picture.width,(y+height/2-picture.top)/picture.width];
+    });
     return {
+      roots,
+      centered:Math.abs(answer.left+answer.right-innerWidth)<1 &&
+        getComputedStyle(document.querySelector('.answer')).textAlign==='center',
+      afterQuote:answer.top-rect('.notification').bottom,
+      beforeRings:rect('#research .vignette').top-answer.bottom,
       ribbonGap:veil-32-(book.offsetTop+book.offsetWidth*.36),
       paragraphGap:paras[1].top-paras[0].bottom,
       endGap:box(document.querySelector('#thoughts')).top-paras.at(-1).bottom,
@@ -217,7 +232,11 @@ async function mobileLayout(browser) {
   assert(metrics.paragraphGap>=20 && metrics.paragraphGap<=32);
   assert(metrics.endGap>=55 && metrics.endGap<=100);
   assert(metrics.quoteSize<=26);
-  log('380×931 book clearance, paragraph gaps and quote size checked');
+  const [[mx,my],[ax,ay]]=metrics.roots;
+  assert(mx>.31 && mx<.39 && my>.32 && my<.42,'First bubble by Maxim’s head');
+  assert(ax>.58 && ax<.69 && ay>.4 && ay<.49,'First bubble by Anya’s head');
+  assert(metrics.centered && metrics.afterQuote>=90 && metrics.beforeRings>=96);
+  log('380×931 thought bubbles, book clearance, paragraph gaps and centered answer checked');
   await page.close();
 }
 

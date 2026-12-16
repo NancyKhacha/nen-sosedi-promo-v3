@@ -19,12 +19,12 @@
 }
 :root {
   color-scheme: dark;
-  --night: #070708;
+  --night: #15161b;
   --paper: #f7f7f6;
   --silver: #b6b8bf;
   --red: #f53842;
   --button: #d8212e;
-  --smoke: #17181b;
+  --smoke: #1d1e24;
   --display: Polnoch, "Times New Roman", serif;
   --body: clamp(1.125rem, 1.4vw, 1.375rem);
   --heading: clamp(2.75rem, 6.05vw, 6rem);
@@ -69,15 +69,15 @@ a { text-underline-offset: .25em }
 .portrait img {
   width: 100%; height: min(100%, 62vw); position: absolute;
   top: max(0px, (100% - 62vw)*.43); left: 0;
-  object-fit: cover; object-position: 58% 17%;
+  object-fit: cover; object-position: 58% calc(100% * var(--crop-anya));
   mask-image: linear-gradient(180deg, transparent, black 7%, black 70%, transparent);
 }
 .portrait-anya { --side: 90deg; right: auto; transform-origin: 32% 30% }
 .portrait-max { --side: -90deg; left: auto; transform-origin: 68% 30% }
-.portrait-max img { object-position: 36% 43% }
+.portrait-max img { object-position: 36% calc(100% * var(--crop-max)) }
 .art::after {
   content: "";
-  background: linear-gradient(180deg, #07070890, transparent 17%, transparent 48%, #07070866 68%, var(--night) 99%);
+  background: linear-gradient(180deg, #15161b90, transparent 17%, transparent 48%, #15161b66 68%, var(--night) 99%);
 }
 .masthead {
   display: flex; align-items: center; justify-content: space-between;
@@ -126,20 +126,45 @@ a { text-underline-offset: .25em }
   .subline span { display:inline }
   .subline { text-wrap:balance }
 }
+/* Keep the first circle on the hairline as the cover crops. The voices use
+   the same frame and object-position as the art, including on tall phones. */
+.cover { --crop-anya: .17; --crop-max: .43 }
+.inner-voices { position:absolute; inset:0; container-type:size; pointer-events:none }
 .aside-thought {
-  position: absolute; left: 3.15%; top: 67%; width: 23%;
+  --frame: min(100cqh, 62cqw);
+  --photo: calc(35cqw * 674 / 380);
+  --crop: var(--crop-anya);
+  --head: .49;
+  --root: 11%;
+  --step: 1.18em;
+  --trail: min(5em, 12svh);
+  --origin: calc((100cqh - var(--frame)) * .43 + (var(--frame) - var(--photo)) * var(--crop) + var(--photo) * var(--head));
+  position: absolute; left: 3.15%; top: min(var(--origin), 100% - var(--trail) - 3.9em); width: 23%;
+  padding-block-start: var(--trail);
   font-size: clamp(1.125rem, min(1.72vw, 3.2svh), 2.25rem);
   font-weight: 450; letter-spacing: -.025em; line-height: 1.3;
-  text-shadow: 0 2px 8px #000, 0 2px 18px #0008; text-wrap: balance;
+  text-shadow: 0 1px 5px #000, 0 1px 15px #000b; text-wrap: balance;
 }
-.aside-thought::before, .aside-thought::after {
-  content: ""; position: absolute; border: 1px solid #fffc; border-radius: 50%;
-  top: -1.12em; left: 57%; width: .44em; height: .44em;
+.his {
+  left:auto; right:3.15%; --photo:calc(35cqw * 646 / 364);
+  --crop:var(--crop-max); --head:.445; --root:70%; --step:-.82em;
+  --trail:min(6.6em,15.7svh);
 }
-.aside-thought::after { top: -1.76em; left: 61%; width: .22em; height: .22em }
-.his { left: auto; right: 3.15%; top: 70% }
-.his::before { left: 44% }
-.his::after { left: 41% }
+.aside-thought i, .aside-thought::before, .aside-thought::after {
+  content:""; position:absolute; border:1px solid #ffffffe6; border-radius:50%;
+  left:calc(var(--root) + var(--step) * var(--offset));
+  top:calc(var(--trail) * var(--level));
+  translate:-50% -50%; width:var(--diameter); height:var(--diameter);
+  background:#08090d47; box-shadow:0 1px 4px #0009;
+}
+.aside-thought i { --offset:0; --level:0; --diameter:.27em }
+.aside-thought::before { --offset:.8; --level:.27; --diameter:.42em }
+.aside-thought::after { --offset:1.55; --level:.62; --diameter:.6em }
+.aside-thought span { display:block; position:relative; isolation:isolate }
+.aside-thought span::before {
+  content:""; position:absolute; inset:-.9em -1em; z-index:-1;
+  background:radial-gradient(ellipse closest-side,#0b0c11af 10%,#0b0c1170 55%,transparent);
+}
 /* Одна пара действий на всю страницу */
 .dock {
   position: fixed; inset: auto 0 0; display: flex; justify-content: center;
@@ -223,36 +248,41 @@ ul { padding: 0; list-style: none }
   .partners { gap:9px }
   .partners img { height:clamp(21px,6.2vw,32px) }
   .age,.masthead::after { width:36px; height:36px; font-size:.8125rem }
-  .inner-voices { grid-area:1/1/2/2 }
+  .cover { --crop-pair:.04 }
+  .inner-voices { grid-area:1/1/2/2; bottom:-7svh }
   .art { inset:0 0 -7svh; transform-origin:50% 0; grid-area:1/1/2/2; overflow:hidden }
   .portrait { display:none }
-  .together { display:block; margin-inline:auto; max-width:76svh; mask-image:linear-gradient(90deg, transparent, black 2%, black 98%, transparent) }
-  .together img { width:100%; height:100%; object-fit:cover; object-position:50% 4% }
-  .art::after { background:linear-gradient(#070708cb, #07070813 27%, transparent 42%, #07070880 64%,var(--night) 96%) }
+  .together,.inner-voices { margin-inline:auto; max-width:76svh }
+  .together { display:block; mask-image:linear-gradient(90deg, transparent, black 2%, black 98%, transparent) }
+  .together img { width:100%; height:100%; object-fit:cover; object-position:50% calc(100% * var(--crop-pair)) }
+  .art::after { background:linear-gradient(#15161bcb, #15161b13 27%, transparent 42%, #15161b80 64%,var(--night) 96%) }
   .aside-thought {
-    top:auto; inset-inline:auto; bottom:8.6svh; width:min(45%,31svh);
+    --frame:100cqh; --photo:max(100cqh, 100cqw * 1254 / 624); --crop:var(--crop-pair);
+    --reach:clamp(2.6em,14cqw,3.8em); --trail:var(--reach);
+    width:46%;
     font-size:clamp(1rem,min(4.65vw,2.38svh),1.35rem);
   }
-  .his { left:max(var(--edge),50% - 34svh) }
-  .hers { right:max(var(--edge),50% - 34svh) }
-  .hers::before { left:54% }
-  .hers::after { left:58% }
+  .his {
+    --head:.2; --root:70%; --step:-.81em; --trail:calc(var(--reach) + var(--photo) * .023);
+    left:3%; right:auto;
+  }
+  .hers { --head:.236; --root:25%; --step:.81em; left:auto; right:3% }
   .pitch { grid-area:2/1; width:min(92vw,44svh); padding:0 }
   .book-name { font-size:4cqw; margin-bottom:5cqw; color:var(--paper); font-weight:640 }
   .subline { font-size:clamp(1rem,5.06cqw,1.55rem); margin-top:5.5cqw }
 }
 @media (min-aspect-ratio:3/5) and (max-aspect-ratio:11/10) {
-  .together { max-width:min(100%,67svh); mask-image:linear-gradient(90deg,transparent,black 18%,black 82%,transparent) }
-  .together img { object-position:50% 9% }
+  .cover { --crop-pair:.09 }
+  .together,.inner-voices { max-width:min(100%,67svh) }
+  .together { mask-image:linear-gradient(90deg,transparent,black 18%,black 82%,transparent) }
   .cover { padding-bottom:calc(var(--dock) + 3.2svh) }
   .pitch { width:40svh }
-  .aside-thought { bottom:2.55svh }
   .masthead { top:2svh }
 }
 @media (max-height:730px) and (orientation:portrait) {
   .cover { padding-bottom:calc(var(--dock) + 3svh) }
   .pitch { width:min(90vw,41svh) }
-  .aside-thought { bottom:5.1svh; font-size:1rem }
+  .aside-thought { font-size:1rem; --reach:clamp(2.45em,12cqw,3.2em) }
   .masthead { top:2svh }
 }
 @media (max-height:580px) and (orientation:landscape) {
@@ -264,10 +294,16 @@ ul { padding: 0; list-style: none }
   .book-name { font-size:.69rem; letter-spacing:.075em; margin-bottom:3.2cqw; gap:.45em }
   .subline { font-size:clamp(.78rem,3.8svh,1.05rem); margin-top:3.6cqw; text-wrap:balance }
   .subline span { display:inline }
-  .aside-thought { top:54%; font-size:.94rem }
+  .aside-thought { font-size:.94rem }
   .actions .button { font-size:.915rem }
   .partners img { height:22px }
   .dock p { font-size:.72rem; bottom:5px }
+}
+@media (max-height:440px) and (max-width:759px) and (min-aspect-ratio:11/10) {
+  .aside-thought {
+    width:26%; font-size:.9rem;
+    top:min(var(--origin),100svh - var(--dock) - var(--trail) - 2.6em - 14px);
+  }
 }
 /* Книга стоит на месте, пока вокруг нее идёт рассказ. */
 .overture { position:relative; isolation:isolate }
@@ -275,7 +311,6 @@ ul { padding: 0; list-style: none }
 .cover { pointer-events:auto; z-index:2 }
 .art { opacity:var(--face,1) }
 .masthead,.inner-voices { opacity:var(--voices,1) }
-.inner-voices { position:absolute; inset:0 }
 .binding {
   position:relative; width:min(64vw,105svh); margin:auto; aspect-ratio:6/5;
   background:radial-gradient(closest-side, #43191875, transparent);
@@ -323,20 +358,25 @@ ul { padding: 0; list-style: none }
 }
 
 /* За окном горит свет. */
-.thoughts {
-  isolation:isolate; position:relative; text-align:center; width:100%;
-  margin:0; padding:clamp(54px,9svh,112px) var(--edge) clamp(110px,22svh,230px);
+.thoughts { text-align:center; width:100%; margin:0; padding-bottom:clamp(110px,15svh,208px) }
+.thought-scene {
+  isolation:isolate; position:relative;
+  padding:clamp(54px,9svh,112px) var(--edge) clamp(74px,8.5svh,125px);
 }
 .windows { position:absolute; inset:-23% 0 -19%; z-index:-1; pointer-events:none; mask-image:linear-gradient(transparent,#000 27%,#000 67%,transparent 99%) }
 .windows img { position:absolute; inset:0 auto 0 0; width:39%; height:100%; object-fit:cover; object-position:50% 36%; mask-image:linear-gradient(90deg,black 10%,#000b 54%, transparent) }
 .windows img+img { left:auto; right:0; mask-image:linear-gradient(-90deg,black 10%,#000b 52%,transparent) }
 .thoughts .vignette { margin-bottom:clamp(28px,5svh,70px) }
 .thoughts h2 { font-size:clamp(2.5rem,5.25vw,6.6rem) }
-.notification { position:relative; isolation:isolate; margin:clamp(32px,6svh,106px) auto }
+.notification { position:relative; isolation:isolate; margin:clamp(32px,6svh,106px) auto 0 }
 .notification ul { display:grid; place-items:center; font-size:clamp(1.75rem,3.55vw,4.7rem) }
-.notification li { grid-area:1/1; text-wrap:balance; letter-spacing:-.043em; line-height:1.16; max-width:15.5em; opacity:0; pointer-events:none; text-shadow:0 2px 12px #070708 }
+.notification li { grid-area:1/1; text-wrap:balance; letter-spacing:-.043em; line-height:1.16; max-width:15.5em; opacity:0; pointer-events:none; text-shadow:0 2px 12px var(--night) }
 .notification li.lit,.notification:not(.running) li:first-child { opacity:1; pointer-events:auto }
-.answer { font-size:clamp(1.12rem,1.58vw,2rem); color:#d5d4d7; letter-spacing:-.02em }
+.answer {
+  position:relative; margin:0 auto; padding-inline:var(--edge); text-align:center;
+  font-size:clamp(1.12rem,1.58vw,2rem); color:#e7e5e3; letter-spacing:-.02em;
+  line-height:1.35; text-wrap:balance;
+}
 .proof { margin-top:0; width:min(84%,1320px) }
 .split { display:grid; grid-template-columns:48% 45%; align-items:center; justify-content:space-between }
 #proof-title { font-size:clamp(3rem,5.15vw,5.75rem); line-height:1.04 }
@@ -369,15 +409,14 @@ ul { padding: 0; list-style: none }
 .benefits strong { color:white; font-weight:550; letter-spacing:-.026em; font-size:1.32em; line-height:1.2 }
 @media (max-width:880px), (max-aspect-ratio:11/10) {
   .chapter,footer { width:min(calc(100% - var(--edge)*2),40rem) }
-  .thoughts {
-    --copy-width:min(57vw,23rem);
-    width:100%; padding-block:clamp(28px,6.8vw,60px) clamp(76px,24vw,145px);
-    padding-inline:var(--edge);
+  .thoughts { width:100%; padding-bottom:clamp(96px,12.5svh,148px) }
+  .thought-scene {
+    padding:clamp(28px,6.8vw,60px) var(--edge) clamp(98px,28vw,168px);
   }
   .thoughts .vignette { margin-block-end:clamp(18px,5vw,36px) }
   .thoughts h2 { font-size:clamp(2.1rem,9.4vw,4.1rem) }
   .windows {
-    inset:0 0 -7%; overflow:hidden;
+    inset:0 0 -4%; overflow:hidden;
     mask-image:linear-gradient(transparent 3%,#000 29%,#000 72%,transparent 100%);
   }
   .windows img {
@@ -385,15 +424,15 @@ ul { padding: 0; list-style: none }
     mask-image:linear-gradient(90deg,#0009 0%,#0004 55%,transparent 95%);
   }
   .windows img+img {
-    width:min(60%,425px); height:89%; top:16%; right:-10%;
+    width:min(60%,425px); height:88%; top:19%; right:-10%;
     object-position:47% 25%;
     mask-image:linear-gradient(90deg,transparent 0%,#000e 29%,black 54%),linear-gradient(transparent,black 21%);
     mask-composite:intersect;
   }
-  .notification { margin:clamp(38px,12vw,75px) 0 clamp(16px,5vw,32px); width:var(--copy-width) }
+  .notification { margin:clamp(38px,12vw,75px) 0 0; width:min(57vw,23rem) }
   .notification ul { font-size:clamp(1.35rem,6.25vw,2.1rem) }
   .notification li { max-width:100%; line-height:1.2; letter-spacing:-.032em }
-  .answer { width:var(--copy-width); padding-inline:1em; font-size:clamp(1rem,4.3vw,1.19rem); text-wrap:balance; line-height:1.35 }
+  .answer { font-size:clamp(1.06rem,4.84vw,1.4rem) }
   .split { display:block }
   #proof-title { font-size:clamp(2.3rem,10.7vw,4.5rem); margin-bottom:.54em; text-align:center }
   .proof .prose { text-align:center; text-wrap:balance }
@@ -463,7 +502,7 @@ footer nav { margin-top:1.15em }
 footer nav span { margin-inline:.3em }
 footer a { display:inline-block; padding-block:.45em }
 dialog {
-  color:var(--pearl); background:#121113; border:1px solid var(--rule); padding:clamp(22px,5vw,44px);
+  color:var(--pearl); background:var(--smoke); border:1px solid var(--rule); padding:clamp(22px,5vw,44px);
   width:min(465px,90vw); text-align:center;
 }
 dialog::backdrop { background:#030609ce }
@@ -505,7 +544,6 @@ html:has(dialog[open]) { overflow:hidden }
 .movie,.sound,.error { width:min(100% - var(--edge)*2,45rem) }
 .movie video { max-height:calc(var(--screen-height) - 48px) }
 .faq h2 { text-align:center; font-size:clamp(2.5rem,5.45vw,5.75rem); line-height:1.08 }
-.faq .answers+h2 { margin-block-start:clamp(58px,7vw,104px) }
 .answers p { color:#dedde0; margin:0 0 1.65rem; max-width:39em; line-height:1.54 }
 .answers summary { padding-inline:0 2em; text-wrap:pretty; scroll-margin-block:1.5rem calc(var(--dock) + 2rem) }
 .answers summary span { right:auto; inset-inline-end:2px }
@@ -579,6 +617,13 @@ html:has(dialog[open]) { overflow:hidden }
   .dock p { letter-spacing:-.015em }
 }
 @media (prefers-reduced-motion:no-preference) {
+  .aside-thought.lit i { animation:bubble .2s ease-out backwards }
+  .aside-thought.lit::before { animation:bubble .22s ease-out .09s backwards }
+  .aside-thought.lit::after { animation:bubble .24s ease-out .18s backwards }
+  .aside-thought.lit span { animation:thought .42s ease-out .27s backwards }
+  .notification.running li.lit { animation:thought .7s var(--curve) backwards }
+  @keyframes bubble { from { opacity:0; scale:.52 } }
+  @keyframes thought { from { opacity:0; transform:translateY(-4px) } }
   dialog[open] { animation:lift .28s var(--curve) }
   details[open] p { animation:lift .22s var(--curve) }
   @keyframes lift { from { opacity:0; transform:translateY(7px) } }

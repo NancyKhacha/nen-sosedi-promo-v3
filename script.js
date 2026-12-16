@@ -35,20 +35,15 @@ function whenVisible(host, setActive) {
 // Silence between the voices keeps a single thought on screen. No image ever moves.
 function alternating(host, lines, duration, speak) {
   let index = 0, current, tick, animation;
-  function show(enter) {
+  function show() {
     animation?.cancel();
     current = speak(index);
     for (const line of lines) line.classList.toggle('lit',line === current);
-    if (enter) {
-      animation = current.animate([
-        {opacity:0, filter:'blur(4px)'},{opacity:1, filter:'blur(0px)'}
-      ], {duration:735, easing:'cubic-bezier(.17,.57,.27,1)'});
-    }
     tick = setTimeout(() => {
       animation = current.animate([{opacity:1},{opacity:0}],{duration:480,fill:'forwards'});
       animation.onfinish = () => {
         index++;
-        show(true);
+        show();
       };
     }, duration);
   }
@@ -58,7 +53,7 @@ function alternating(host, lines, duration, speak) {
       animation.onfinish = null;
       animation.cancel();
     }
-    if (visible) show(false);
+    if (visible) show();
     if (reduced.matches) {
       index = 0;
       speak(0);
@@ -69,6 +64,7 @@ function alternating(host, lines, duration, speak) {
 
 function coverStory() {
   const voices = all('.aside-thought');
+  const captions = voices.map(voice => one('span', voice));
   const thoughts = [
     ['Он меня больше не хочет?', 'Такая я ему не нужна?', 'Тебе противно со мной?', 'Мы теперь только мама и папа?', 'Скажу „нет“, и он уйдет?'],
     ['Она меня разлюбила?', 'А что мне теперь можно?', 'Тиме можно, а мне нет?', 'Меня здесь любит только сын?', 'Если дело не во мне, то в чем?']
@@ -76,8 +72,8 @@ function coverStory() {
   alternating(topScreen, voices, 3900, n => {
     const who = n % 2;
     const turn = Math.floor(n / 2) % thoughts[who].length;
-    voices[who].textContent = thoughts[who][turn];
-    if (reduced.matches) voices[1].textContent = thoughts[1][0];
+    captions[who].textContent = thoughts[who][turn];
+    if (reduced.matches) captions[1].textContent = thoughts[1][0];
     return voices[who];
   });
 }
