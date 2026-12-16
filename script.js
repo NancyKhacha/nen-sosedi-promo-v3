@@ -211,6 +211,7 @@ function mediaControls() {
 
 function checkout() {
   const email = 'support@n-e-n.ru';
+  const name = one('.book-name').textContent;
   for (const key of ['buy','present']) {
     const link = document.getElementById(key);
     if (SALES[key]) {
@@ -221,9 +222,9 @@ function checkout() {
     link.setAttribute('aria-haspopup','dialog');
     link.addEventListener('click', e => {
       e.preventDefault();
-      const subject = (gift ? 'Подарить' : 'Купить') + ' курс «Мы стали соседями?»';
+      const subject = (gift ? 'Подарить' : 'Купить') + ' курс «' + name + '»';
       const text = 'Здравствуйте! Хочу ' + (gift ? 'подарить' : 'купить') +
-        ' курс «Мы стали соседями?». Пришлите, пожалуйста, ссылку на ' +
+        ' курс «' + name + '». Пришлите, пожалуйста, ссылку на ' +
         (gift ? 'оформление подарка.' : 'оплату.');
       one('#order-title').textContent = gift ? 'Подарить курс' : 'Купить курс';
       one('#order-copy').textContent = 'Чтобы получить ссылку на ' +
@@ -258,9 +259,6 @@ const tall = matchMedia('(min-height:570px)');
 const dock = one('.dock');
 const fan = one('.fan');
 const distance = one('.distance');
-const scenes = all('.scene').map(el => ({
-  el, pictures:all('img',el), lines:all('.beat',el), active:-1
-}));
 const norm = v => clamp(v,0,1);
 const ease = t => t*t*(3-2*t);
 const curve = (x,start,end) => ease(norm((x-start)/(end-start)));
@@ -272,7 +270,7 @@ function setMode() {
   const enhanced = !reduced.matches && tall.matches;
   document.documentElement.classList.toggle('immersive',enhanced);
   layout=null;
-  size = table.offsetHeight;
+  size = topScreen.offsetHeight;
   requestFrame();
 }
 const art=one('.art');
@@ -290,14 +288,26 @@ function measureJacket() {
     unit,
     photoWidth:one('.together').offsetWidth,
     dx:binding.offsetLeft-table.offsetWidth/2,
-    dy:binding.offsetTop-table.offsetHeight/2,
+    dy:binding.offsetTop-size/2,
     x:(x*Math.cos(angle)-y*Math.sin(angle))*unit*1.09,
     y:((y*Math.cos(angle)+x*Math.sin(angle))*1.09-34)*unit,
     row:start-pitch.offsetTop,
-    center:table.offsetHeight/2-start,
+    center:size/2-start,
     scale:550*unit*1.09/pitch.offsetWidth,
     milestones:origin.map(node=>node.getBoundingClientRect().top+scrollY)
   };
+  if(compact.matches) {
+    // Time the turns to the paragraphs between the ribbon and the buttons.
+    // On wide tablets all three can fit at once. Allow each spread to lie flat.
+    const curtain=parseFloat(getComputedStyle(table,'::before').height)||0;
+    const focus=(curtain+one('.actions',dock).getBoundingClientRect().top)*.5;
+    const release=overture.offsetHeight-table.offsetHeight;
+    const finish=Math.max(size*.705,Math.min(layout.milestones[2]-focus,release-size*.06));
+    const middle=clamp(layout.milestones[1]-focus,size*.56,finish-size*.145);
+    const openAt=clamp(middle-size*.085,size*.49,size*.59);
+    const halfTurn=Math.min(.071*size,(middle-openAt)*.74);
+    layout.turns={openAt,middle,finish,halfTurn};
+  }
 }
 function turnBook(h) {
   const y=Math.max(0,scrollY);
@@ -305,7 +315,7 @@ function turnBook(h) {
   if(!layout) measureJacket();
   const phone=compact.matches;
   const p=y/h;
-  const end=phone ? .49 : .56;
+  const end=phone ? .425 : .56;
   const fold=curve(p,0,end);
   const reveal=curve(p,.095,end*.69);
   const stamp=p>=end;
@@ -335,9 +345,15 @@ function turnBook(h) {
   binding.style.opacity=String(reveal);
   binding.style.transform='translate(calc(-50% - '+dx*(1-fold)+'px),calc(-50% - '+dy*(1-fold)+'px)) scale('+zoom+') rotate('+(.112*(1-fold))+'rad)';
   if(!reveal || !render) return;
+  if(phone) {
+    const {openAt,middle,finish,halfTurn}=layout.turns;
+    const turn=at=>curve(y,at-halfTurn,at+halfTurn);
+    render(curve(p,end+.015,openAt/h) + turn(middle) + turn(finish),stamp);
+    return;
+  }
   const [a,b,c]=milestones.map(top=>(top-y)/h);
-  const level=phone ? .62 : .49;
-  const open=curve(p,end+.06,Math.max((p+a)-level+.045,phone ? .83 : .98));
+  const level=.49;
+  const open=curve(p,end+.06,Math.max((p+a)-level+.045,.98));
   const next=top=>curve(level-top,-.14,.095);
   render(open + next(b)+next(c),stamp);
 }
@@ -373,23 +389,7 @@ function updateReading() {
     const box=distance.getBoundingClientRect();
     if(box.top<h && box.bottom>0) distance.style.setProperty('--apart',curve(box.top/h,.78,.08));
   }
-  for(const scene of scenes){
-    if(read.hidden && scene.el!==scenes[0]) break;
-    const frame=scene.el.getBoundingClientRect();
-    if(frame.top>innerHeight || frame.bottom<0) continue;
-    const local=norm((h*.5-frame.top)/frame.height);
-    const y=compact.matches ? (scene.el.classList.contains('phone') ? .515 : .61) : .485;
-    let active=0;
-    for(let i=1;i<scene.lines.length;i++) {
-      if(scene.lines[i].getBoundingClientRect().top>h*y) break;
-      active=i;
-    }
-    if(scene.active!==active) {
-      scene.pictures.forEach((pic,k)=>pic.classList.toggle('active',k===active));
-      scene.active=active;
-    }
-    scene.el.style.setProperty('--journey',local.toFixed(4));
-  }
+
 }
 setMode();
 bindNovel(one('.binding canvas')).then(draw=>{

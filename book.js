@@ -7,6 +7,8 @@ async function bindNovel(canvas) {
   if (!ctx) return null;
   const w = 624, h = 912;
   const sin = Math.sin, cos = Math.cos, pi = Math.PI;
+  const name=document.querySelector('.book-name').textContent.toUpperCase();
+  const subtitle=[...document.querySelectorAll('.subline span')].map(line=>line.textContent);
   const spread = ['01','09','13','43','38','39'];
   const photos = await Promise.all(['11',...spread].map(async id => {
     const img = new Image();
@@ -45,12 +47,12 @@ async function bindNovel(canvas) {
       }
       type('НЭН   ×   БАЛАНСИТИ','600 22px Onest',58,'#fff');
       if (lettering) {
-        type('МЫ СТАЛИ СОСЕДЯМИ?', '570 25px Onest',476,'#fff');
+        type(name, '570 25px Onest',476,'#fff');
         type('ПЕРВЫЙ В ИСТОРИИ','76px Polnoch',563,wash(c,60,510,591,604,silver));
         type('ПОЛЕЗНЫЙ','141px Polnoch',704,wash(c,68,580,570,693,red));
         type('ГРАФИЧЕСКИЙ РОМАН','69px Polnoch',777,wash(c,47,728,580,784,silver));
-        type('Как остаться любовниками,','440 25px Onest',836,'#efeded');
-        type('если стали родителями','440 25px Onest',870,'#efeded');
+        type(subtitle[0],'440 25px Onest',836,'#efeded');
+        type(subtitle[1],'440 25px Onest',870,'#efeded');
       }
       c.fillStyle=wash(c,0,0,60,0,[[0,'#070405e0'],[.07,'#ffffff50'],[.19,'#fff1'],[.31,'#0003'],[.49,'#000a'],[.55,'#ffffff45'],[.8,'#fff0']]);
       c.fillRect(0,0,65,h);

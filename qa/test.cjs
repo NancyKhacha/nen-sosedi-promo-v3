@@ -24,18 +24,30 @@ async function checkText(page) {
   const info = await page.evaluate(()=>({
     body:document.body.textContent,
     prologue:document.querySelector('.foreword').textContent+' '+document.getElementById('read').textContent,
-    all:[...document.querySelectorAll('.scene .screen img')].map(img=>img.getAttribute('src')),
+    art:[...document.querySelectorAll('#read figure img')].map(img=>img.getAttribute('src')),
+    heading:document.querySelector('h1').textContent,
+    subtitle:document.querySelector('.subline').textContent,
+    title:document.title,
+    social:document.querySelector('meta[property="og:title"]').content,
     txt:[...document.fonts].map(f=>f.family.replace(/["']/g,'')),
     faq:document.querySelectorAll('details').length,
     faces:document.querySelectorAll('.notification li').length,
     price:(document.body.textContent.replace(/\s+/gu,' ').match(/7 000 ₽/g)||[]).length
   }));
   assert.deepEqual([...new Set(info.txt)].sort(),['Onest','Polnoch']);
-  assert.deepEqual([info.all.length,info.faq,info.faces,info.price],[31,7,11,1]);
+  assert.deepEqual([info.art.length,info.faq,info.faces,info.price],[8,9,11,1]);
+  assert.equal(info.heading,'Соседи по постели');
+  assert.equal(clean(info.subtitle),'Курс о том, как остаться любовниками, если стали родителями');
+  for(const name of [info.title,info.social]) assert(name.includes(info.heading));
+  assert.equal(await page.locator('.foreword > p + figure:has(img) + p').count(),1);
+  assert.equal(await page.locator('#read > p + figure:has(img) + p').count(),7);
+  assert.match(clean(info.body),/врачи и психологи разбирают каждый вопрос/);
+  assert.match(clean(info.body),/Как сохранить отношения после рождения ребенка/);
+  assert.match(clean(info.body),/Почему после родов не хочется близости с мужем/);
   if(source) {
     assert.equal(clean(info.prologue),clean(source.slice(49,77).join(' ')));
     const copy=clean(info.body);
-    for(const n of [22,23,24,25,26,...Array.from({length:11},(_,n)=>28+n),40,41,42,43,44,45,80,81,82,83,84,85,...Array.from({length:15},(_,n)=>87+n)]) {
+    for(const n of [22,23,24,25,26,...Array.from({length:11},(_,n)=>28+n),40,41,42,43,44,45,80,81,82,84,85]) {
       assert.ok(copy.includes(clean(source[n-1].replace(/^• /,''))),'Source mismatch '+n);
     }
     const script = fs.readFileSync(path.resolve(__dirname,'../script.js'),'utf8');
@@ -46,7 +58,7 @@ async function checkText(page) {
     }
     log('Copy matches the supplied text, including all 28 paragraphs and cover thoughts');
   }
-  log('Two font families, 31 scene images, seven answers, eleven questions, one course price');
+  log('Two font families, nine inline illustrations, nine answers, eleven questions, one course price');
 }
 
 async function action(page, selector) {
@@ -78,13 +90,14 @@ async function exercise(browser,w,h) {
     assert(await get('dialog').isVisible());
     const address=decodeURIComponent(await get('#contact').getAttribute('href'));
     assert(address.startsWith('mailto:support@n-e-n.ru'));
+    assert(address.includes('«Соседи по постели»'));
     assert(address.includes(selector==='#buy'?'оплату':'оформление подарка'));
     await page.keyboard.press('Escape');
     assert(!await get('dialog').isVisible());
   }
   await jump('#prologue');
   assert(await get('#read').isVisible());
-  await jump('.drawer .beat:nth-of-type(2)');
+  await jump('#read .turn');
   const original = await page.evaluate(()=>scrollY);
   assert(Math.abs((await get('.reader-nav').boundingBox()).y)<1);
   await click('#fold');assert(!await get('#read').isVisible());
@@ -114,13 +127,12 @@ async function exercise(browser,w,h) {
   await click('#read-tab');
   assert(Math.abs(original - await page.evaluate(()=>scrollY))<3);
   log(w+' audio, speed, seek, video, pause and playback position handoff');
-  for(let n=1;n<8;n++) {
-    const d='.answers details:nth-child('+n+')';
-    await get(d).evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));
-    await click(d+' summary');
-    assert(await get(d+' p').isVisible());
-    await click(d+' summary');
-    assert(!await get(d+' p').isVisible());
+  for(const row of await page.locator('.answers details').all()) {
+    await row.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));
+    await row.locator('summary').click();
+    assert(await row.locator('p').isVisible());
+    await row.locator('summary').click();
+    assert(!await row.locator('p').isVisible());
   }
   await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
   assert((await get('footer nav').boundingBox()).y+38 < (await get('.dock').boundingBox()).y);
@@ -150,9 +162,9 @@ async function normal(browser) {
     await page.waitForTimeout(140);
     return pg('.binding canvas').evaluate(c=>c.toDataURL('image/jpeg',.4).length);
   };
-  const closed=await st(.52), opened=await st(.85), later=await st(1.25);
+  const closed=await st(.43), opened=await st(.63), later=await st(1.25);
   assert.equal(new Set([closed,opened,later]).size,3);
-  assert.equal(await st(.52),closed);
+  assert.equal(await st(.43),closed);
   await st(0);
   assert.deepEqual(await pg('.together img').boundingBox(),image);
   log('Reversible book and still cover');
@@ -166,9 +178,17 @@ async function normal(browser) {
   await pg('.fan').evaluate(n=>n.scrollIntoView({behavior:'instant',block:'center'}));
   await page.waitForTimeout(150);
   assert(Number(await pg('.fan').evaluate(el=>el.style.getPropertyValue('--spread')))>.5);
-  await pg('.maxim .beat:nth-child(2)').evaluate(n=>n.scrollIntoView({behavior:'instant',block:'center'}));
-  await page.waitForTimeout(160);
-  assert.equal(await pg('.maxim .screen img.active').getAttribute('src'),'img/35.jpg');
+  for(const selector of ['.foreword figure','#read figure:nth-of-type(4)']) {
+    const illustration=pg(selector);
+    await illustration.evaluate(n=>n.scrollIntoView({behavior:'instant',block:'center'}));
+    const a=await illustration.boundingBox();
+    await page.evaluate(()=>scrollBy(0,180));
+    const b=await illustration.boundingBox();
+    assert(Math.abs(a.y-b.y-180)<1,'Illustrations scroll with the manuscript');
+  }
+  assert.equal(await page.locator('#prologue figure img').evaluateAll(nodes=>nodes.every(img=>
+    getComputedStyle(img).position==='static' && getComputedStyle(img.parentElement).position==='static'
+  )),true);
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.waitForTimeout(150);
   assert.equal(await pg('.table').evaluate(n=>getComputedStyle(n).position),'relative');
@@ -177,10 +197,34 @@ async function normal(browser) {
   await page.close();
 }
 
+async function mobileLayout(browser) {
+  const page=await visit(browser,380,931,{reducedMotion:'no-preference',isMobile:true});
+  await page.waitForSelector('.binding.ready');
+  const metrics=await page.evaluate(()=>{
+    const box=el=>el.getBoundingClientRect();
+    const paras=[...document.querySelectorAll('.story p')].map(box);
+    const table=document.querySelector('.table');
+    const book=table.querySelector('.binding');
+    const veil=parseFloat(getComputedStyle(table,'::before').height);
+    return {
+      ribbonGap:veil-32-(book.offsetTop+book.offsetWidth*.36),
+      paragraphGap:paras[1].top-paras[0].bottom,
+      endGap:box(document.querySelector('#thoughts')).top-paras.at(-1).bottom,
+      quoteSize:parseFloat(getComputedStyle(document.querySelector('.notification li')).fontSize)
+    };
+  });
+  assert(metrics.ribbonGap>=24);
+  assert(metrics.paragraphGap>=20 && metrics.paragraphGap<=32);
+  assert(metrics.endGap>=55 && metrics.endGap<=100);
+  assert(metrics.quoteSize<=26);
+  log('380×931 book clearance, paragraph gaps and quote size checked');
+  await page.close();
+}
+
 (async()=>{
   const browser = await chromium.launch({channel:'chrome',headless:true});
   try {
-    await Promise.all([normal(browser),exercise(browser,1440,900),exercise(browser,390,844)]);
+    await Promise.all([mobileLayout(browser),normal(browser),exercise(browser,1440,900),exercise(browser,390,844)]);
     assert.deepEqual(errors,[]);
     log('No page or HTTP errors');
   } finally { await browser.close(); }
