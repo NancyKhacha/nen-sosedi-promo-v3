@@ -9,6 +9,8 @@ const errors = [];
 const source = process.argv[2] ? fs.readFileSync(process.argv[2],'utf-8').split(/\r?\n/) : null;
 const clean = str => str.replace(/\s+/gu,' ').trim();
 const element = (pg, selector) => pg.locator(selector).first();
+const courseName = 'Соседи по постели';
+const courseHeading = 'Курс о том, как остаться любовниками, если стали родителями';
 
 async function visit(browser,width,height,options={}) {
   const page = await browser.newPage({viewport:{width,height},reducedMotion:'reduce', ...options});
@@ -20,13 +22,46 @@ async function visit(browser,width,height,options={}) {
   return page;
 }
 
+async function checkSeo(browser) {
+  const page = await visit(browser,380,931,{javaScriptEnabled:false});
+  const canonical = 'https://nancykhacha.github.io/nen-sosedi-promo-v3/';
+  const title = await page.locator('head title').textContent();
+  const description = await page.locator('meta[name="description"]').getAttribute('content');
+  assert.equal(await page.locator('html').getAttribute('lang'),'ru');
+  assert.equal(clean(await page.locator('h1').textContent()),courseHeading);
+  assert(await page.locator('h1.subline').isVisible());
+  assert.equal(await page.locator('h1').evaluate(n=>getComputedStyle(n).fontWeight),'400');
+  assert.equal(await page.locator('.book-name').textContent(),courseName);
+  assert(title.startsWith(courseName+' — курс об отношениях'));
+  assert(description.startsWith('Совместный курс издания «Нет, это нормально» и сервиса психологической помощи Балансити'));
+  assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'),canonical);
+  const og = name => page.locator('meta[property="og:'+name+'"]').getAttribute('content');
+  assert.equal(await og('url'),canonical);
+  assert.equal(await og('title'),title);
+  assert.equal(await page.locator('meta[name="robots" i][content*="noindex" i]').count(),0);
+  const course = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
+  assert.equal(course['@type'],'Course');
+  assert.equal(course.name,courseName);
+  assert.equal(course.url,canonical);
+  assert.equal(course.image,await og('image'));
+  assert.deepEqual(course.provider.map(org=>org.name),['Нет, это нормально','Балансити']);
+  assert.equal(course.offers.priceCurrency,'RUB');
+  assert.equal(course.offers.price,(await page.locator('#buy').textContent()).replace(/\D/g,''));
+  assert.equal(await page.locator('#questions details > summary').count(),9);
+  const sitemap = await page.request.get(new URL('sitemap.xml',url).href);
+  assert.equal(sitemap.status(),200);
+  assert((await sitemap.text()).includes('<loc>'+canonical+'</loc>'));
+  await page.close();
+  log('Static H1, title, partners, canonical, Open Graph, course data and sitemap verified');
+}
+
 async function checkText(page) {
   const info = await page.evaluate(()=>({
     body:document.body.textContent,
     prologue:document.querySelector('.foreword').textContent+' '+document.getElementById('read').textContent,
     art:[...document.querySelectorAll('#read figure img')].map(img=>img.getAttribute('src')),
-    heading:document.querySelector('h1').textContent,
-    subtitle:document.querySelector('.subline').textContent,
+    headings:[...document.querySelectorAll('h1')].map(n=>n.textContent),
+    book:document.querySelector('.book-name').textContent,
     title:document.title,
     social:document.querySelector('meta[property="og:title"]').content,
     txt:[...document.fonts].map(f=>f.family.replace(/["']/g,'')),
@@ -36,12 +71,12 @@ async function checkText(page) {
   }));
   assert.deepEqual([...new Set(info.txt)].sort(),['Onest','Polnoch']);
   assert.deepEqual([info.art.length,info.faq,info.faces,info.price],[8,9,11,1]);
-  assert.equal(info.heading,'Соседи по постели');
-  assert.equal(clean(info.subtitle),'Курс о том, как остаться любовниками, если стали родителями');
+  assert.equal(info.book,courseName);
+  assert.deepEqual(info.headings.map(clean),[courseHeading]);
   assert.deepEqual((await page.locator('#questions h2').allTextContents()).map(clean),['Популярные вопросы']);
   assert.equal(await page.locator('#questions .answers').count(),1);
   assert.equal(await page.locator('#questions .answers > details').count(),9);
-  for(const name of [info.title,info.social]) assert(name.includes(info.heading));
+  for(const name of [info.title,info.social]) assert(name.includes(info.book));
   assert.equal(await page.locator('.foreword > p + figure:has(img) + p').count(),1);
   assert.equal(await page.locator('#read > p + figure:has(img) + p').count(),7);
   assert.match(clean(info.body),/врачи и психологи разбирают каждый вопрос/);
@@ -243,6 +278,7 @@ async function mobileLayout(browser) {
 (async()=>{
   const browser = await chromium.launch({channel:'chrome',headless:true});
   try {
+    await checkSeo(browser);
     await Promise.all([mobileLayout(browser),normal(browser),exercise(browser,1440,900),exercise(browser,390,844)]);
     assert.deepEqual(errors,[]);
     log('No page or HTTP errors');

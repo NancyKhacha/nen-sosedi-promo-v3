@@ -6,7 +6,8 @@ const types = {
   '.html':'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8',
   '.css':'text/css; charset=utf-8', '.jpg':'image/jpeg', '.svg':'image/svg+xml',
   '.woff2':'font/woff2', '.mp3':'audio/mpeg', '.mp4':'video/mp4',
-  '.ics':'text/calendar; charset=utf-8', '.txt':'text/plain; charset=utf-8'
+  '.ics':'text/calendar; charset=utf-8', '.txt':'text/plain; charset=utf-8',
+  '.xml':'application/xml; charset=utf-8'
 };
 const port = Number(process.env.PORT) || 4185;
 createServer((req, res) => {
