@@ -404,10 +404,21 @@ ul { padding: 0; list-style: none }
 }
 .sheets img:nth-child(3), .sheets img:nth-child(6) { object-position:50% 72% }
 .sheets img:nth-child(5) { object-position:50% 50% }
-.benefits { display:grid; grid-template-columns:1fr 1.17fr; width:min(100%,1080px); margin:auto; column-gap:8%; text-align:left }
-.benefits li { border-top:1px solid var(--rule); padding:1.08em 0; text-wrap:pretty }
-.benefits li:nth-child(3) { grid-row:1 / 4; grid-column:2 }
-.benefits strong { color:white; font-weight:550; letter-spacing:-.026em; font-size:1.32em; line-height:1.2 }
+.benefits,.practice-copy { display:grid; grid-template-columns:1fr 1fr; width:min(100%,1080px); margin:auto; column-gap:7%; text-align:left }
+.benefits>div,.practice-copy>p { border-top:1px solid var(--rule); padding-top:1.08em }
+.benefits h3 { color:var(--paper); font-weight:550; letter-spacing:-.026em; font-size:1.4em; line-height:1.2; margin-bottom:.55em }
+.text-action {
+  display:inline-flex; align-items:center; justify-content:center; gap:.68em; min-height:44px;
+  letter-spacing:-.018em; font-size:clamp(1rem,1.3vw,1.25rem); font-weight:530; color:var(--paper);
+  text-decoration:none; transition:color .2s;
+}
+.text-action svg,.byline svg,.query-line svg,.turns svg { width:1.22em; height:1.22em }
+#sample-audio { margin-top:.75em }
+#sample-audio svg { width:2.1em; height:2.1em; border:1px solid var(--silver); padding:.48em; border-radius:50% }
+#sample-audio span { font-weight:400; color:var(--silver); font-variant-numeric:tabular-nums }
+#find-thought { position:relative; margin-top:.7em }
+#find-thought svg { rotate:90deg }
+#find-thought::before { content:""; position:absolute; inset:auto 0 4px; height:1px; background:var(--silver) }
 @media (max-width:880px), (max-aspect-ratio:11/10) {
   .chapter,footer { width:min(calc(100% - var(--edge)*2),40rem) }
   .thoughts { width:100%; padding-bottom:clamp(96px,12.5svh,148px) }
@@ -441,8 +452,174 @@ ul { padding: 0; list-style: none }
   .figures li { display:grid; grid-template-columns:28% auto; align-items:center; gap:6%; font-size:clamp(1rem,4.15vw,1.275rem) }
   .number { text-align:right; font-size:clamp(3.55rem,15.2vw,5.8rem); margin:0 }
   .fan { --width:min(43vw,274px); --step:50%; --track:min(85vw,523px); margin-top:3svh }
-  .benefits { display:block }
-  .benefits strong { font-size:1.15em }
+  .benefits,.practice-copy { grid-template-columns:1fr; gap:1.25em }
+  .benefits h3 { font-size:1.23em }
+}
+
+/* Анонс главы на листе с закладкой */
+.finder,.psychologist {
+  width:min(86%,1130px); display:grid; grid-template-columns:1fr 1fr;
+  gap:clamp(48px,7vw,125px); align-items:center;
+}
+.finder { scroll-margin-block:7svh calc(var(--dock) + 32px) }
+.finder-intro { isolation:isolate; position:relative; min-width:0 }
+.finder-intro::before {
+  content:""; position:absolute; z-index:-1; inset:-24% 41% -24% min(-12vw,-45%);
+  background:center 45%/cover no-repeat url(img/52.jpg); opacity:.5;
+  mask-image:linear-gradient(90deg,black 10%,#0007 49%,transparent),linear-gradient(transparent,black 21%,black 69%,transparent);
+  mask-composite:intersect;
+}
+.finder h2,.psychologist h2,.consultation h2 { font-size:clamp(3rem,5.25vw,5.6rem) }
+.finder .prose { margin:1.1em 0 1.85em; color:#e7e5e3 }
+.lookup label,.formats { font-size:clamp(1rem,1.23vw,1.28rem); color:var(--silver); letter-spacing:-.01em }
+.query-line {
+  display:flex; align-items:center; background:var(--smoke); border:1px solid #ffffff73;
+  min-height:58px; border-radius:5px; padding-left:1rem; margin-top:.65em;
+  color:var(--silver); font-size:clamp(1.05rem,1.36vw,1.35rem);
+}
+.query-line:focus-within { outline:2px solid var(--paper); outline-offset:3px }
+#course-query { padding:.76em .7em; min-width:0; flex:1; font:inherit; border:0; color:var(--paper); background:transparent; outline:none }
+#course-query::-webkit-search-cancel-button { display:none }
+#course-query::placeholder { color:var(--silver); opacity:1 }
+#clear-query,.turns button { width:46px; height:46px; display:grid; place-items:center }
+#clear-query:focus-visible { outline-offset:-4px }
+.examples { display:flex; flex-wrap:wrap; gap:0 1.25em; margin-top:.55rem }
+.examples button {
+  min-height:42px; text-align:left; font-size:clamp(.94rem,1.2vw,1.15rem); letter-spacing:-.015em;
+  text-decoration:underline; text-decoration-color:#ffffff70; text-decoration-thickness:1px; text-underline-offset:.32em;
+}
+.chapter-stack { isolation:isolate; position:relative; margin:0 6px; min-width:0 }
+.chapter-stack::before,.chapter-stack::after,.leaf {
+  background-color:#f3eddf; box-shadow:0 1px 5px #0004,0 15px 40px #0003;
+}
+.chapter-stack::before,.chapter-stack::after {
+  content:""; position:absolute; inset:3px; z-index:-1; transform:rotate(-2.2deg);
+  background-color:#cabfab;
+}
+.chapter-stack::after { transform:rotate(1.6deg); background-color:#e4dbc9 }
+.leaf {
+  --pad:clamp(26px,3vw,48px);
+  color:var(--night); display:grid; grid-template-columns:100%;
+  position:relative; padding:var(--pad) var(--pad) calc(var(--pad)*.45);
+  font-size:clamp(1rem,1.28vw,1.24rem); line-height:1.4; letter-spacing:-.014em;
+  scroll-margin-block:1.4rem calc(var(--dock) + 2rem);
+  background-image:linear-gradient(90deg,#6b491418,transparent 4%,#fff2 74%,transparent);
+}
+.leaf::after {
+  content:""; position:absolute; top:-2px; right:var(--pad); width:1.8em; height:calc(var(--pad) + 1.75em);
+  background:linear-gradient(90deg,#962031,var(--button) 16%,var(--red) 51%,var(--button) 91%,#962031);
+  clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%);
+}
+.leaf-number,.leaf dt { font-weight:640; letter-spacing:.075em; font-size:.79em; text-transform:uppercase; color:#962031 }
+.leaf-copy,.no-match { grid-area:1/1; align-self:start }
+.leaf-copy[aria-hidden="true"] { visibility:hidden }
+.leaf h3 { font:400 clamp(2rem,3.2vw,3.3rem)/1.07 var(--display); text-transform:uppercase; margin:.48em 0 .4em; text-wrap:balance }
+.leaf dl { margin:1.1em 0 .8em; padding-top:1.12em; border-top:1px solid #15161b40 }
+.leaf dd { margin:.22em 0 0; text-wrap:pretty }
+.leaf dd+dt { margin-top:.86em }
+.leaf-nav { display:flex; align-items:center; justify-content:space-between; margin-top:.62em; border-top:1px solid #15161b40; padding-top:.45em }
+.picker,.turns { display:flex; align-items:center; font-size:.94em }
+.picker { position:relative; min-height:44px; font-weight:565; gap:.48em; white-space:nowrap }
+.picker svg { width:1em; height:1em }
+.picker select { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; font:inherit; font-size:1rem; color-scheme:light }
+.picker:focus-within { outline:2px solid currentColor; outline-offset:2px }
+.turns { font-variant-numeric:tabular-nums; margin-right:-.7em }
+.turns svg { width:1.45em; height:1.45em }
+#prev-chapter svg { rotate:180deg }
+.leaf-count { white-space:nowrap; text-align:center; min-width:4.7em }
+.no-match { margin-block:1.5em; text-wrap:balance }
+.reset-chapters { display:inline-flex; gap:.6em; align-items:center; min-height:44px; margin-top:1em; color:#962031; font-weight:550 }
+.reset-chapters svg { width:1.18em; height:1.18em }
+.scene {
+  display:flex; align-items:center; gap:.68em; min-height:44px; margin-top:.7em; width:100%;
+  font-size:.95em; color:#962031; font-weight:550; letter-spacing:-.02em; text-align:left;
+}
+.scene-icon { width:2.26em; height:2.26em; padding:.54em; color:white; background:var(--button); border-radius:50% }
+.scene-time { font-variant-numeric:tabular-nums; font-weight:480 }
+.scene-wave { flex:1; min-width:0; height:1.56em; stroke-width:2.6; stroke:#96203161 }
+.scene-wave path+path { stroke:#962031; clip-path:inset(0 calc(100% - var(--playing,0%)) 0 0) }
+
+/* Вопрос на двоих */
+.practice,.consultation { text-align:center }
+.practice h2 { font-size:clamp(3.2rem,5.55vw,6rem) }
+.practice-copy { margin-top:clamp(32px,3.55vw,60px) }
+.practice strong,.psychologist strong { font-weight:590; color:var(--paper) }
+.formats { margin-top:1.4em; text-wrap:balance }
+.date {
+  position:relative; isolation:isolate; display:grid; grid-template-columns:43% 57%;
+  min-height:clamp(435px,38vw,615px); margin-top:clamp(40px,5vw,110px);
+  align-items:center; text-align:left;
+}
+.date img {
+  position:absolute; left:-6%; z-index:-1; width:60%; height:100%; object-fit:cover; object-position:50% 4%;
+  mask-image:linear-gradient(90deg,transparent,black 16%,black 61%,transparent),linear-gradient(transparent,black 19%,black 72%,transparent);
+  mask-composite:intersect;
+}
+.date-copy { grid-column:2; padding:2rem 0 1rem 5%; font-size:var(--body); color:#d9d9db; letter-spacing:-.015em }
+.date-copy h3 { color:var(--paper); font:normal clamp(2.4rem,4vw,4.35rem)/1.08 var(--display); text-transform:uppercase; margin-bottom:.45em }
+.date-copy>p { max-width:29em }
+.date-copy .prompt {
+  margin:1em 0 .7em; color:var(--paper); text-wrap:balance; min-height:3.72em;
+  font-size:clamp(1.65rem,2.38vw,2.75rem); line-height:1.24; letter-spacing:-.025em;
+}
+.date-actions { display:flex; align-items:center; gap:1.45em }
+#copy-prompt { color:var(--silver) }
+.copy-status { margin-top:.3em; min-height:1.5em; font-size:.875rem; color:var(--silver) }
+.psychologist { margin-top:calc(var(--space)*.65) }
+.byline { display:inline-flex; align-items:center; gap:1em; margin-top:2em; text-decoration:none; color:var(--silver); font-size:clamp(.94rem,1.25vw,1.25rem) }
+.byline img { border-radius:50%; width:4.25em }
+.byline strong { display:block; font-size:1.14em; letter-spacing:-.02em }
+.byline svg { margin-left:.25em; width:.9em; height:.9em; rotate:-45deg }
+.psychologist p+p { margin-top:1em }
+.dilemma { font-size:1.31em; line-height:1.32; text-wrap:pretty; letter-spacing:-.025em; color:var(--paper) }
+.consultation { margin-bottom:var(--space) }
+.consultation h2 { max-width:15em; margin-inline:auto }
+.consultation .vignette { margin-bottom:clamp(26px,3vw,48px) }
+.consultation .vignette svg { width:clamp(44px,4.5vw,70px); height:auto; stroke:url(#silver); stroke-width:1.05 }
+.consultation .hook { max-width:26em }
+@media (hover:hover) {
+  .examples button:hover { text-decoration-color:currentColor }
+  .turns button:hover,.picker:hover { color:#962031 }
+  .byline:hover strong,.text-action:hover { text-decoration:underline; text-underline-offset:.23em }
+}
+@media (max-width:880px), (max-aspect-ratio:11/10) {
+  .finder,.psychologist { grid-template-columns:1fr; width:min(calc(100% - var(--edge)*2),36rem); gap:32px }
+  .finder h2,.psychologist h2,.practice h2,.consultation h2 { font-size:clamp(2.25rem,10.45vw,4.35rem) }
+  .finder-intro::before { display:none }
+  .finder .prose { margin:.95em 0 1.25em }
+  .query-line { min-height:52px; font-size:1rem; padding-left:.75em }
+  .examples { gap:0 1em; margin-top:6px; line-height:1.25 }
+  .examples button { font-size:clamp(.91rem,3.85vw,1.05rem); min-height:44px }
+  .leaf { --pad:clamp(20px,6.1vw,36px) }
+  .leaf h3 { font-size:clamp(1.8rem,8vw,2.45rem) }
+  .leaf-nav { font-size:1rem }
+  .chapter-stack { margin-inline:5px }
+  .practice-copy { gap:1em }
+  .formats { text-align:left }
+  .practice h2,.consultation h2 { text-align:center }
+  .date { display:block; margin-top:2.5rem; min-height:0 }
+  .date img {
+    position:static; width:calc(100% + 2*var(--edge)); max-width:none; margin-inline:calc(-1*var(--edge)); height:clamp(230px,75vw,380px);
+    object-position:50% 3%; mask-image:linear-gradient(transparent,black 21%,black 62%,transparent 99%); mask-composite:add;
+  }
+  .date-copy { margin-top:-1.8rem; position:relative; padding:0 }
+  .date-copy h3 { font-size:clamp(2.15rem,9.3vw,3.7rem) }
+  .date-copy .prompt { font-size:clamp(1.38rem,5.8vw,1.85rem); min-height:4.96em }
+  .date-actions { justify-content:space-between; gap:.5em; max-width:24rem }
+  .date-actions button { gap:.45em; font-size:clamp(.9rem,4vw,1.06rem) }
+  .psychologist { margin-top:clamp(44px,8vw,84px); gap:24px }
+  .byline { margin-top:1.55em; gap:.8em }
+  .byline img { width:3.9em }
+  .dilemma { font-size:1.16em }
+  .consultation .formats { text-align:center }
+}
+@media (max-width:359px) {
+  .leaf { --pad:17px }
+  .scene { font-size:.875rem; gap:.5em }
+  .leaf-nav { font-size:.92rem }
+  .turns button { width:42px }
+  .byline { font-size:.85rem }
+  .date-actions button { font-size:.87rem }
 }
 .reader { margin-top:1.75rem; overflow-anchor:none }
 .reader-nav {
@@ -618,6 +795,7 @@ html:has(dialog[open]) { overflow:hidden }
   .dock p { letter-spacing:-.015em }
 }
 @media (prefers-reduced-motion:no-preference) {
+  .leaf-copy[aria-hidden="false"],.no-match:not([hidden]) { animation:lift .24s var(--curve) }
   .aside-thought.lit i { animation:bubble .2s ease-out backwards }
   .aside-thought.lit::before { animation:bubble .22s ease-out .09s backwards }
   .aside-thought.lit::after { animation:bubble .24s ease-out .18s backwards }

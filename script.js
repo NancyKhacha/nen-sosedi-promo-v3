@@ -1,8 +1,10 @@
 'use strict';
 
-// Supply the school's direct checkout links here when available.
-// A missing link opens a request addressed to the school. Nothing is sent by the site.
-const SALES = { buy:'', present:'' };
+// Direct NEN School checkout links for purchase and gift flows.
+const SALES = {
+  buy: 'https://n-e-n.ru/course/sosedi/enroll/',
+  present: 'https://n-e-n.ru/course/sosedi/gift/'
+};
 
 const one = (selector, root = document) => root.querySelector(selector);
 const all = (selector, root = document) => [...root.querySelectorAll(selector)];
@@ -88,7 +90,7 @@ function familiarThoughts() {
 
 const read = one('#read');
 const bar = one('.reader-nav');
-const audio = one('audio');
+const audio = one('.reader audio');
 const movie = one('video');
 const foldButton = one('#fold');
 const reader = one('.reader');
@@ -183,6 +185,14 @@ function mediaControls() {
       if (error.name !== 'AbortError') one('.sound .error').hidden = false;
     }
   });
+  one('#sample-audio').addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    showMode(1);
+    reader.scrollIntoView({block:'start'});
+    play.focus({preventScroll:true});
+    if (audio.paused) play.click();
+  });
   audio.addEventListener('play', () => icon(play, 'pause', 'Пауза'));
   audio.addEventListener('pause', () => icon(play, 'play', 'Воспроизвести'));
   slider.addEventListener('input', () => {
@@ -208,10 +218,20 @@ function mediaControls() {
 function checkout() {
   const email = 'support@n-e-n.ru';
   const name = one('.book-name').textContent;
+  const incoming = new URLSearchParams(location.search);
+  const tracked = /^(utm_(source|medium|campaign|content|term)|yclid|gclid|vk_click_id|promo)$/;
   for (const key of ['buy','present']) {
     const link = document.getElementById(key);
     if (SALES[key]) {
-      link.href = SALES[key];
+      try {
+        const target = new URL(SALES[key], location.href);
+        incoming.forEach((val, param) => {
+          if (tracked.test(param)) target.searchParams.set(param, val);
+        });
+        link.href = target.href;
+      } catch {
+        link.href = SALES[key];
+      }
       continue;
     }
     const gift = key === 'present';
@@ -400,3 +420,18 @@ window.addEventListener('resize',setMode);
 window.addEventListener('pageshow',setMode);
 document.fonts.ready.then(setMode);
 reduced.addEventListener('change',setMode);
+
+// NEN School analytics (production n-e-n.ru only).
+if (/(^|\.)n-e-n\.ru$/.test(location.hostname)) {
+  (function (m, e, t, r, i, k, a) {
+    m[i] = m[i] || function () { (m[i].a = m[i].a || []).push(arguments); };
+    m[i].l = 1 * new Date();
+    k = e.createElement(t); a = e.getElementsByTagName(t)[0];
+    k.async = 1; k.src = r; a.parentNode.insertBefore(k, a);
+  })(window, document, 'script', 'https://mc.yandex.ru/metrika/tag.js', 'ym');
+  window.ym(41151484, 'init', { clickmap: true, trackLinks: true, accurateTrackBounce: true });
+  window.ym(110396040, 'init', { clickmap: true, trackLinks: true, accurateTrackBounce: true, webvisor: true });
+  const track = goal => { try { window.ym && window.ym(110396040, 'reachGoal', goal); } catch { /* noop */ } };
+  one('#buy')?.addEventListener('click', () => track('buy_click'));
+  one('#present')?.addEventListener('click', () => track('gift_click'));
+}

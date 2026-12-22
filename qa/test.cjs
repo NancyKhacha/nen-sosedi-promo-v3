@@ -24,7 +24,7 @@ async function visit(browser,width,height,options={}) {
 
 async function checkSeo(browser) {
   const page = await visit(browser,380,931,{javaScriptEnabled:false});
-  const canonical = 'https://nancykhacha.github.io/nen-sosedi-promo-v3/';
+  const canonical = 'https://n-e-n.ru/sosedi/';
   const title = await page.locator('head title').textContent();
   const description = await page.locator('meta[name="description"]').getAttribute('content');
   assert.equal(await page.locator('html').getAttribute('lang'),'ru');
@@ -48,6 +48,9 @@ async function checkSeo(browser) {
   assert.equal(course.offers.priceCurrency,'RUB');
   assert.equal(course.offers.price,(await page.locator('#buy').textContent()).replace(/\D/g,''));
   assert.equal(await page.locator('#questions details > summary').count(),9);
+  assert(await page.locator('.leaf-copy').isVisible());
+  assert.equal(await page.locator('.lookup:visible, .leaf-nav:visible, .date-actions:visible').count(),0);
+  assert.equal(await page.locator('#sample-audio').getAttribute('href'),'media/prolog.mp3?v=2');
   const sitemap = await page.request.get(new URL('sitemap.xml',url).href);
   assert.equal(sitemap.status(),200);
   assert((await sitemap.text()).includes('<loc>'+canonical+'</loc>'));
@@ -113,7 +116,7 @@ async function exercise(browser,w,h) {
   const click = selector => action(page,selector);
   const jump=selector=>get(selector).evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
   const order=await page.evaluate(()=>[...document.querySelectorAll('main section')].map(e=>e.id));
-  assert.deepEqual(order,['cover','story','thoughts','research','inside','prologue','questions']);
+  assert.deepEqual(order,['cover','story','thoughts','research','inside','search','practice','expert','consultation','prologue','questions']);
   assert.equal(await page.locator('.together img').count(),1);
   assert.equal(await page.locator('#cover button, #thoughts button, #inside button, .cover a, output').count(),0);
   assert.equal(await get('.dock time').getAttribute('datetime'),'2026-12-23');
@@ -121,17 +124,10 @@ async function exercise(browser,w,h) {
   const seq=await page.evaluate(()=>['#prologue-title','.foreword','.reader-nav','#read h3'].map(sel=>document.querySelector(sel).getBoundingClientRect()));
   assert(seq.every((el,i,els)=>!i||el.top>=els[i-1].bottom-1));
   assert.equal(await get('.his').evaluate(n=>getComputedStyle(n).opacity),'1');
-  for(const selector of ['#buy','#present']) {
-    const href=await get(selector).getAttribute('href');
-    if(/^https:\/\//.test(href))continue;
-    await click(selector);
-    assert(await get('dialog').isVisible());
-    const address=decodeURIComponent(await get('#contact').getAttribute('href'));
-    assert(address.startsWith('mailto:support@n-e-n.ru'));
-    assert(address.includes('«Соседи по постели»'));
-    assert(address.includes(selector==='#buy'?'оплату':'оформление подарка'));
-    await page.keyboard.press('Escape');
-    assert(!await get('dialog').isVisible());
+  for(const [selector,route] of [['#buy','enroll'],['#present','gift']]) {
+    const target=new URL(await get(selector).getAttribute('href'));
+    assert.equal(target.origin + target.pathname,'https://n-e-n.ru/course/sosedi/'+route+'/');
+    assert.equal(await get(selector).getAttribute('aria-haspopup'),null);
   }
   await jump('#prologue');
   assert(await get('#read').isVisible());
@@ -168,9 +164,11 @@ async function exercise(browser,w,h) {
   for(const row of await page.locator('.answers details').all()) {
     await row.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));
     await row.locator('summary').click();
-    assert(await row.locator('p').isVisible());
+    const paragraphs = await row.locator('p').all();
+    assert(paragraphs.length);
+    for (const paragraph of paragraphs) assert(await paragraph.isVisible());
     await row.locator('summary').click();
-    assert(!await row.locator('p').isVisible());
+    for (const paragraph of paragraphs) assert(!await paragraph.isVisible());
   }
   await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
   assert((await get('footer nav').boundingBox()).y+38 < (await get('.dock').boundingBox()).y);
