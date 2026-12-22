@@ -7,7 +7,8 @@
   const cover = document.querySelector('.cover');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   if (!title || !document.fonts || matchMedia('(forced-colors: active)').matches) return;
-  const type = await document.fonts.load('100px Polnoch', 'П');
+  const face = getComputedStyle(title);
+  const type = await document.fonts.load(face.fontWeight + ' 100px ' + face.fontFamily, 'НС');
   if (!type.length) return;
 
   const canvas = document.createElement('canvas');
@@ -101,11 +102,14 @@
       const cs = getComputedStyle(row);
       const bounds = { top:row.offsetTop, height:row.offsetHeight };
       const size = parseFloat(cs.fontSize)*scale;
-      ctx.font = size + 'px Polnoch';
-      ctx.letterSpacing = .008*size+'px';
+      ctx.font = cs.fontWeight + ' ' + size + 'px ' + cs.fontFamily;
+      ctx.letterSpacing = (parseFloat(cs.letterSpacing) || 0)*scale+'px';
+      const text = row.textContent.toUpperCase();
+      const metrics = ctx.measureText(text);
+      const baseline = (metrics.fontBoundingBoxAscent - metrics.fontBoundingBoxDescent) / 2;
       const center = bounds.top + (bounds.height + parseFloat(cs.paddingTop))/2;
       ctx.fillStyle = i === 1 ? '#ffff00' : '#f00';
-      ctx.fillText(row.textContent.toUpperCase(), plate.width/2, center*scale + size*(1045-155)/2400);
+      ctx.fillText(text, plate.width/2, center*scale + (Number.isFinite(baseline) ? baseline : size*.3415));
     }
     canvas.width = Math.min(plate.width, Math.ceil(box.width * Math.max(1.75,devicePixelRatio)));
     canvas.height = Math.round(canvas.width * box.height / box.width);

@@ -72,7 +72,7 @@ async function checkText(page) {
     faces:document.querySelectorAll('.notification li').length,
     price:(document.body.textContent.replace(/\s+/gu,' ').match(/7 000 ₽/g)||[]).length
   }));
-  assert.deepEqual([...new Set(info.txt)].sort(),['Onest','Polnoch']);
+  assert.deepEqual([...new Set(info.txt)].sort(),['Onest','Roboto Serif']);
   assert.deepEqual([info.art.length,info.faq,info.faces,info.price],[8,9,11,1]);
   assert.equal(info.book,courseName);
   assert.deepEqual(info.headings.map(clean),[courseHeading]);
@@ -111,6 +111,12 @@ async function action(page, selector) {
 async function exercise(browser,w,h) {
   const page=await visit(browser,w,h);
   if(w>700) await checkText(page);
+  assert(await page.evaluate(()=>document.fonts.check('700 48px "Roboto Serif"','НС HC')), 'Display font must load');
+  const display=page.locator('.headline span, main h2, .number, .leaf-copy h3, .date-copy h3, .paper>.turn');
+  assert.deepEqual(await display.evaluateAll(nodes=>nodes.filter(n=>{
+    const style=getComputedStyle(n);
+    return !style.fontFamily.startsWith('"Roboto Serif"') || style.fontWeight!=='700' || n.scrollWidth>n.clientWidth+1;
+  }).map(n=>n.textContent)),[], 'Heading font and fit at '+w);
   assert(!await page.evaluate(()=>performance.getEntriesByType('resource').some(r=>/mp3|mp4/.test(r.name))));
   const get = selector => element(page,selector);
   const click = selector => action(page,selector);

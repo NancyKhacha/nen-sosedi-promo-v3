@@ -38,8 +38,9 @@ async function bindNovel(canvas) {
       const silver = [[0,'#a7a5a6'],[.18,'#fcf9f8'],[.29,'#aaa9ac'],[.48,'white'],[.72,'#b5b2b2'],[.9,'#fff'],[1,'#cccbca']];
       const red = [[0,'#af0f1d'],[.25,'#fe3536'],[.56,'#cd1325'],[.83,'#ff4245'],[1,'#ef142d']];
       c.textAlign = 'center';
-      function type(text,font,at,ink) {
+      function type(text,font,at,ink,tracking=0) {
         c.font=font;
+        c.letterSpacing=tracking+'px';
         c.fillStyle='#161316';
         c.fillText(text,330,at+3,534);
         c.fillStyle=ink;
@@ -48,9 +49,9 @@ async function bindNovel(canvas) {
       type('НЭН   ×   БАЛАНСИТИ','600 22px Onest',58,'#fff');
       if (lettering) {
         type(name, '570 25px Onest',476,'#fff');
-        type('ПЕРВЫЙ В ИСТОРИИ','76px Polnoch',563,wash(c,60,510,591,604,silver));
-        type('ПОЛЕЗНЫЙ','141px Polnoch',704,wash(c,68,580,570,693,red));
-        type('ГРАФИЧЕСКИЙ РОМАН','69px Polnoch',777,wash(c,47,728,580,784,silver));
+        type('ПЕРВЫЙ В ИСТОРИИ','700 64px "Roboto Serif"',568,wash(c,60,510,591,604,silver),.51);
+        type('ПОЛЕЗНЫЙ','700 114px "Roboto Serif"',690,wash(c,68,580,570,693,red),.91);
+        type('ГРАФИЧЕСКИЙ РОМАН','700 57px "Roboto Serif"',764,wash(c,47,728,580,784,silver),.46);
         type(subtitle[0],'440 25px Onest',836,'#efeded');
         type(subtitle[1],'440 25px Onest',870,'#efeded');
       }

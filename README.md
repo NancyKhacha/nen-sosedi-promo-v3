@@ -22,12 +22,12 @@
 
 ## Обновление сайта Школы
 
-При переносе в `/sosedi/` обновите `index.html`, `script.js`, `inside.js`, `style.css`, `sitemap.xml`, добавьте `img/natalya-kiselnikova.jpg` и 12 файлов `media/prolog-scene-*.mp3`. Сохраните серверные вставки Школы, счетчик в `noscript` и остальные файлы каталога. Случайный параметр пикселя из готового ответа сервера копировать не нужно. После выкладки проверьте `#search`, воспроизведение с телефона и адреса обеих кнопок с промокодом.
+При переносе в `/sosedi/` обновите `index.html`, `script.js`, `inside.js`, `foil.js`, `book.js`, `style.css` и `sitemap.xml`. Добавьте `fonts/roboto-serif-condensed-bold.woff2`, `fonts/roboto-serif-OFL.txt`, `img/natalya-kiselnikova.jpg` и 12 файлов `media/prolog-scene-*.mp3`. Сохраните серверные вставки Школы, счетчик в `noscript` и остальные файлы каталога. Случайный параметр пикселя из готового ответа сервера копировать не нужно. После выкладки проверьте обложку при перелистывании, `#search`, воспроизведение с телефона и адреса обеих кнопок с промокодом.
 
 ## Материалы и проверка
 
 - В `index.html` находятся текст, иллюстрации и элементы управления. Файлы `book.js` и `foil.js` отвечают за переплёт и тиснение. В `script.js` настроены перелистывание книги, смена реплик и воспроизведение аудио и видео.
 - Ответы о близости сверены с памятками NHS [об отношениях после рождения ребёнка](https://www.nhs.uk/baby/support-and-services/relationships-after-having-a-baby/) и [о сексе после родов](https://www.nhs.uk/baby/support-and-services/sex-and-contraception-after-birth/).
 - Вёрстка учитывает системный режим сокращённого движения. Без WebGL заголовок сохраняет цвет и шрифт.
-- Иллюстрации, текст, аудио и видео взяты из материалов проекта. В заголовках использована «Полночь» с первой обложки, для остального текста — [Onest](fonts/onest-LICENSE.txt).
+- Иллюстрации, текст, аудио и видео взяты из материалов проекта. На обложке и в заголовках используется [Roboto Serif](https://fonts.google.com/specimen/Roboto+Serif) UltraCondensed Bold (`opsz=144`, `wdth=50`, `wght=700`, [лицензия OFL](fonts/roboto-serif-OFL.txt)). Основной текст набран [Onest](fonts/onest-LICENSE.txt). Оба шрифта загружаются с сайта.
 - Для проверки страниц нужны Playwright и Google Chrome. При запущенном сервере выполните `node qa/test.cjs` и `node qa/inside.cjs`. Адрес для проверки можно указать в переменной `QA_URL`.
