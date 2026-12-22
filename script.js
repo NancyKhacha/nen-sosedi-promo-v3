@@ -185,6 +185,18 @@ function mediaControls() {
       if (error.name !== 'AbortError') one('.sound .error').hidden = false;
     }
   });
+  one('#sample-read').addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    showMode(0);
+  });
+  one('#sample-video').addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    showMode(2);
+    reader.scrollIntoView({block:'start'});
+    movie.focus({preventScroll:true});
+    movie.play().catch(() => { /* The native play control remains available. */ });
+  });
   one('#sample-audio').addEventListener('click', event => {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
@@ -273,7 +285,6 @@ const overture = one('.overture');
 const compact = matchMedia('(max-width:880px), (max-aspect-ratio:11/10)');
 const tall = matchMedia('(min-height:570px)');
 const dock = one('.dock');
-const fan = one('.fan');
 const distance = one('.distance');
 const norm = v => clamp(v,0,1);
 const ease = t => t*t*(3-2*t);
@@ -387,20 +398,11 @@ function updateReading() {
     art.style.removeProperty('transform');
     topScreen.style.removeProperty('--flee');
     pitch.style.removeProperty('transform');
-    fan.style.removeProperty('--travel');
-    fan.style.removeProperty('--spread');
     distance.style.removeProperty('--apart');
     render?.(1);
     return;
   }
   turnBook(h);
-  const rect=fan.getBoundingClientRect();
-  if(rect.bottom>0 && rect.top<h) {
-    const spread=curve(rect.top/h,1.02,.52);
-    fan.style.setProperty('--spread',spread);
-    const travel=curve(rect.top/h,.64,-.25);
-    fan.style.setProperty('--travel',spread*(1-2*travel));
-  }
   if(!read.hidden) {
     const box=distance.getBoundingClientRect();
     if(box.top<h && box.bottom>0) distance.style.setProperty('--apart',curve(box.top/h,.78,.08));

@@ -364,7 +364,17 @@
     status.textContent = count + '. Глава ' + chapter.n + '. ' + chapter.title;
   }
 
+  const screen = find('#search-screen');
+  const stack = find('.chapter-stack');
+  const browse = find('#show-chapters');
+  function showChapters(show) {
+    stack.hidden = !show;
+    screen.hidden = show;
+    browse.textContent = show ? 'Вернуться к скриншоту' : 'Листать главы';
+    if (!show) releaseScene();
+  }
   function update(value) {
+    showChapters(true);
     if (input.value !== value) input.value = value;
     matches = search(value);
     position = matches === chapters ? example - 1 : 0;
@@ -377,6 +387,7 @@
   input.addEventListener('input', () => update(input.value));
   input.addEventListener('keydown', event => {
     if (event.key === 'Enter' && !event.isComposing) {
+      showChapters(true);
       input.blur();
       find('#chapter-result').scrollIntoView({block:'nearest'});
     }
@@ -388,6 +399,7 @@
   prev.addEventListener('click', () => turn(-1));
   next.addEventListener('click', () => turn(1));
   function chooseChapter(number) {
+    showChapters(true);
     input.value = '';
     matches = chapters;
     position = number - 1;
@@ -407,6 +419,16 @@
   find('.lookup').hidden = false;
   find('.leaf-nav').hidden = false;
   update(input.value);
+  showChapters(!!input.value);
+  browse.addEventListener('click', () => {
+    if (stack.hidden) update('');
+    else {
+      input.value = '';
+      clear.hidden = true;
+      status.textContent = '';
+      showChapters(false);
+    }
+  });
 
   // Original conversation starters for the landing page. Only the displayed question is copied.
   const prompt = find('.prompt');
@@ -438,4 +460,73 @@
     }
   });
   find('.date-actions').hidden = false;
+})();
+
+// Keep the native horizontal scroll and the button selection in sync.
+for (const deck of document.querySelectorAll('[data-deck]')) {
+  const rail = deck.querySelector('.screen-rail');
+  const bar = deck.querySelector('.screen-tabs');
+  const buttons = [...bar.children];
+  const slides = [...rail.children];
+  bar.hidden = false;
+  function sync() {
+    const distance = rail.scrollWidth - rail.clientWidth;
+    const index = distance ? Math.round(rail.scrollLeft * (slides.length - 1) / distance) : 0;
+    buttons.forEach((button, i) => {
+      button.setAttribute('aria-pressed', String(i === index));
+      slides[i].inert = distance > 1 && i !== index;
+    });
+  }
+  buttons.forEach((button, i) => button.addEventListener('click', () => {
+    rail.scrollTo({left:i * (rail.scrollWidth - rail.clientWidth) / (slides.length - 1)});
+  }));
+  rail.addEventListener('scroll', sync, {passive:true});
+  new ResizeObserver(sync).observe(rail);
+  sync();
+}
+
+// The links also open the individual screenshots without JavaScript.
+(() => {
+  const dialog = document.querySelector('#screens-view');
+  if (!dialog.showModal) return;
+  const links = [...document.querySelectorAll('a[data-screen]')];
+  const label = dialog.querySelector('#screen-name');
+  const picture = dialog.querySelector('img');
+  let current = 0;
+  function select(index) {
+    current = (index + links.length) % links.length;
+    const link = links[current];
+    picture.src = link.href;
+    picture.alt = link.querySelector('img').alt;
+    label.textContent = link.dataset.screen;
+  }
+  links.forEach((link, index) => {
+    link.setAttribute('aria-haspopup','dialog');
+    link.addEventListener('click', event => {
+      if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+      event.preventDefault();
+      select(index);
+      dialog.showModal();
+    });
+  });
+  dialog.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (button?.dataset.step) select(current + Number(button.dataset.step));
+    else if (button || event.target === dialog) dialog.close();
+  });
+  dialog.addEventListener('keydown', event => {
+    if (event.key === 'ArrowLeft') select(current - 1);
+    if (event.key === 'ArrowRight') select(current + 1);
+  });
+  let start;
+  picture.addEventListener('touchstart', event => {
+    start = event.touches.length === 1 ? event.touches[0] : null;
+  }, {passive:true});
+  picture.addEventListener('touchend', event => {
+    if (!start) return;
+    const end = event.changedTouches[0];
+    const dx = end.clientX - start.clientX;
+    if (Math.abs(dx) > Math.max(50, Math.abs(end.clientY - start.clientY))) select(current + (dx < 0 ? 1 : -1));
+    start = null;
+  }, {passive:true});
 })();

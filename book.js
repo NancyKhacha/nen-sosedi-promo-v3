@@ -49,9 +49,9 @@ async function bindNovel(canvas) {
       type('НЭН   ×   БАЛАНСИТИ','600 22px Onest',58,'#fff');
       if (lettering) {
         type(name, '570 25px Onest',476,'#fff');
-        type('ПЕРВЫЙ В ИСТОРИИ','700 64px "Roboto Serif"',568,wash(c,60,510,591,604,silver),.51);
-        type('ПОЛЕЗНЫЙ','700 114px "Roboto Serif"',690,wash(c,68,580,570,693,red),.91);
-        type('ГРАФИЧЕСКИЙ РОМАН','700 57px "Roboto Serif"',764,wash(c,47,728,580,784,silver),.46);
+        type('ПЕРВЫЙ В ИСТОРИИ','400 63px Oranienbaum',568,wash(c,60,510,591,604,silver),.75);
+        type('ПОЛЕЗНЫЙ','400 113px Oranienbaum',690,wash(c,68,580,570,693,red),1.35);
+        type('ГРАФИЧЕСКИЙ РОМАН','400 56px Oranienbaum',764,wash(c,47,728,580,784,silver),.67);
         type(subtitle[0],'440 25px Onest',836,'#efeded');
         type(subtitle[1],'440 25px Onest',870,'#efeded');
       }

@@ -18,10 +18,10 @@
   <meta property="og:image:alt" content="Аня и Максим на обложке графического романа «Соседи по постели»">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="img/icon.svg" type="image/svg+xml">
-  <link rel="preload" href="fonts/roboto-serif-condensed-bold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/oranienbaum-cyrillic-regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/onest-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="img/c-11.jpg" as="image" media="(max-aspect-ratio: 11/10)">
-  <link rel="stylesheet" href="style.css?v=6">
+  <link rel="stylesheet" href="style.css?v=8">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -43,9 +43,9 @@
   }
   </script>
   <script defer src="foil.js?v=2"></script>
-  <script defer src="book.js?v=3"></script>
-  <script defer src="script.js?v=5"></script>
-  <script defer src="inside.js?v=1"></script>
+  <script defer src="book.js?v=5"></script>
+  <script defer src="script.js?v=6"></script>
+  <script defer src="inside.js?v=2"></script>
 </head>
 <body>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -166,29 +166,44 @@
     <section class="chapter inside" id="inside" aria-labelledby="inside-title">
       <div class="vignette" aria-hidden="true"><svg viewBox="0 0 94 52"><use href="#rings"/></svg></div>
       <h2 class="metal" id="inside-title">Что внутри</h2>
-      <p class="hook">Роман о&nbsp;том, как Аня и&nbsp;Максим дошли до&nbsp;этой ночи и&nbsp;что было дальше.</p>
-      <div class="fan" aria-hidden="true">
-        <div class="sheets">
-          <img src="img/12.jpg" width="356" height="632" alt="" decoding="async" loading="lazy" style="--i:-4">
-          <img src="img/13.jpg" width="378" height="672" alt="" decoding="async" loading="lazy" style="--i:-3">
-          <img src="img/25.jpg" width="354" height="628" alt="" decoding="async" loading="lazy" style="--i:-2">
-          <img src="img/27.jpg" width="380" height="674" alt="" decoding="async" loading="lazy" style="--i:-1">
-          <img src="img/41.jpg" width="380" height="674" alt="" decoding="async" loading="lazy" style="--i:0">
-          <img src="img/47.jpg" width="380" height="674" alt="" decoding="async" loading="lazy" style="--i:1">
-          <img src="img/49.jpg" width="362" height="642" alt="" decoding="async" loading="lazy" style="--i:2">
-          <img src="img/50.jpg" width="362" height="642" alt="" decoding="async" loading="lazy" style="--i:3">
-          <img src="img/53.jpg" width="380" height="674" alt="" decoding="async" loading="lazy" style="--i:4">
+      <p class="hook">21&nbsp;глава, пролог и&nbsp;эпилог. Одну и&nbsp;ту&nbsp;же историю можно читать, слушать и&nbsp;смотреть.</p>
+      <div class="screens" data-deck>
+        <div class="screen-tabs" role="group" aria-label="Показать экран курса" hidden>
+          <button type="button" aria-pressed="true">Главы</button>
+          <button type="button" aria-pressed="false">Аудио</button>
+          <button type="button" aria-pressed="false">Видео</button>
         </div>
-      </div>
-      <div class="benefits">
-        <div>
-          <h3>21&nbsp;глава, пролог и&nbsp;эпилог</h3>
-          <p>Читайте роман, слушайте по&nbsp;дороге на&nbsp;работу или смотрите перед сном. Из&nbsp;иллюстраций к&nbsp;книге мы&nbsp;собрали 23&nbsp;видеосерии.</p>
-          <a class="text-action" id="sample-audio" href="media/prolog.mp3?v=2"><svg aria-hidden="true"><use href="#play"/></svg>Послушать пролог <span>7:52</span></a>
-        </div>
-        <div>
-          <h3>Больше 8&nbsp;часов аудио</h3>
-          <p>В&nbsp;конце главы врачи и&nbsp;психологи разбирают каждый вопрос героев. Мы&nbsp;озвучили и&nbsp;роман, и&nbsp;разборы. Нужную главу или разбор можно добавить в&nbsp;закладки.</p>
+        <div class="screen-rail">
+          <figure>
+            <a href="img/course-chapters.jpg" class="capture" data-screen="Оглавление" aria-label="Увеличить скриншот. Оглавление">
+              <img src="img/course-chapters.jpg" width="780" height="1500" alt="Главы 17 и 18 с обложками, временем прослушивания и ссылками на разборы и практику" loading="lazy" decoding="async">
+            </a>
+            <figcaption>
+              <h3>Главы романа</h3>
+              <p>В&nbsp;конце главы врачи и&nbsp;психологи разбирают каждый вопрос героев. Из&nbsp;оглавления можно сразу перейти к&nbsp;разбору или практике.</p>
+              <a class="text-action" id="sample-read" href="#prologue"><svg aria-hidden="true"><use href="#arrow"/></svg>Читать пролог</a>
+            </figcaption>
+          </figure>
+          <figure>
+            <a href="img/course-audio.jpg" class="capture" data-screen="Аудиоплеер" aria-label="Увеличить скриншот. Аудиоплеер">
+              <img src="img/course-audio.jpg" width="780" height="1500" alt="Открыта глава 17. Внизу видны плеер, скорость и кнопка перемотки на 15 секунд" loading="lazy" decoding="async">
+            </a>
+            <figcaption>
+              <h3>Больше 8&nbsp;часов аудио</h3>
+              <p>Озвучены и&nbsp;роман, и&nbsp;разборы врачей и&nbsp;психологов. Можно менять скорость и&nbsp;возвращаться к&nbsp;нужному месту.</p>
+              <a class="text-action" id="sample-audio" href="media/prolog.mp3?v=2"><svg aria-hidden="true"><use href="#play"/></svg>Послушать пролог <span>7:52</span></a>
+            </figcaption>
+          </figure>
+          <figure>
+            <a href="img/course-video.jpg" class="capture" data-screen="Видеоверсия романа" aria-label="Увеличить скриншот. Видеоверсия романа">
+              <img src="img/course-video.jpg" width="780" height="1500" alt="Список видеосерий с иллюстрациями, названиями и длительностью" loading="lazy" decoding="async">
+            </a>
+            <figcaption>
+              <h3>23&nbsp;видеосерии</h3>
+              <p>Из&nbsp;иллюстраций к&nbsp;роману мы&nbsp;собрали короткие серии. Можно посмотреть одну перед сном, а&nbsp;утром продолжить с&nbsp;того&nbsp;же места.</p>
+              <a class="text-action" id="sample-video" href="media/prolog-video.mp4?v=2"><svg aria-hidden="true"><use href="#play"/></svg>Смотреть пролог <span>7:52</span></a>
+            </figcaption>
+          </figure>
         </div>
       </div>
     </section>
@@ -196,9 +211,9 @@
     <section class="chapter finder" id="search" aria-labelledby="search-title">
       <div class="finder-intro">
         <h2 class="metal" id="search-title">Умный поиск</h2>
-        <p class="prose">Напишите, что вас волнует. В&nbsp;курсе поиск по&nbsp;всем разборам, памяткам и&nbsp;упражнениям найдет нужный абзац. Разбор можно послушать прямо с&nbsp;этого места.</p>
+        <p class="prose">В&nbsp;курсе можно искать по&nbsp;всем разборам, памяткам и&nbsp;упражнениям. На&nbsp;скриншоте видно, что найдется по&nbsp;слову «свидание». Значок наушников рядом с&nbsp;цитатой включает аудио с&nbsp;нужного места.</p>
         <div class="lookup ym-hide-content" hidden>
-          <label for="course-query">Попробуйте на&nbsp;анонсах 21&nbsp;главы</label>
+          <label for="course-query">Попробуйте поиск по&nbsp;анонсам 21&nbsp;главы</label>
           <div class="query-line" role="search" aria-label="Поиск по анонсам глав">
             <svg aria-hidden="true"><use href="#glass"/></svg>
             <input id="course-query" type="search" class="ym-disable-keys" placeholder="Устала от прикосновений" maxlength="160" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-controls="chapter-result">
@@ -209,50 +224,75 @@
             <button type="button">Не&nbsp;хочу секса</button>
             <button type="button">Ссоримся из-за&nbsp;мелочей</button>
           </div>
+          <button type="button" class="text-action" id="show-chapters" aria-controls="search-screen chapter-result">Листать главы</button>
         </div>
       </div>
-      <div class="chapter-stack ym-hide-content">
-        <div id="chapter-result" class="leaf">
-          <div class="leaf-copy">
-            <p class="leaf-number">Глава 11</p>
-            <h3>Не трогай меня</h3>
-            <p class="synopsis">Ребенок весь день провел на&nbsp;руках. К&nbsp;вечеру даже объятия любимого человека становятся лишними. Как попросить паузу и&nbsp;объяснить, что с&nbsp;вами происходит?</p>
-            <dl>
-              <dt>Памятка</dt>
-              <dd class="memo-topic">Как попросить о&nbsp;передышке, если вы устали от&nbsp;прикосновений</dd>
-              <dt>Упражнение · <span class="minutes">8&nbsp;мин</span></dt>
-              <dd class="practice-topic">Как встретиться вечером, когда один соскучился, а&nbsp;другой мечтает побыть один</dd>
-            </dl>
-          </div>
-          <div class="no-match" hidden>
-            <h3>Не нашли такую тему</h3>
-            <p>Попробуйте одно слово, например «сон» или «ревность». Или выберите главу из&nbsp;списка.</p>
-            <button type="button" class="reset-chapters">Листать с&nbsp;первой главы <svg aria-hidden="true"><use href="#arrow"/></svg></button>
-          </div>
-          <div class="leaf-nav" hidden>
-            <label class="picker">
-              Все главы <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
-              <select id="chapter-picker" aria-label="Выбрать главу из оглавления"><option value="">Все главы</option></select>
-            </label>
-            <div class="turns">
-              <button type="button" id="prev-chapter" aria-label="Предыдущая глава"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
-              <span class="leaf-count"></span>
-              <button type="button" id="next-chapter" aria-label="Следующая глава"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+      <div class="search-side">
+        <figure id="search-screen">
+          <a href="img/course-search.jpg" class="capture" data-screen="Поиск по курсу" aria-label="Увеличить скриншот. Поиск по курсу">
+            <img src="img/course-search.jpg" width="780" height="1272" alt="Запрос «свидание». Поиск показывает совпадения в главе 17, кнопки прослушивания и фильтры по возрасту ребенка" loading="lazy" decoding="async">
+          </a>
+        </figure>
+        <div class="chapter-stack ym-hide-content">
+          <div id="chapter-result" class="leaf">
+            <div class="leaf-copy">
+              <p class="leaf-number">Глава 11</p>
+              <h3>Не трогай меня</h3>
+              <p class="synopsis">Ребенок весь день провел на&nbsp;руках. К&nbsp;вечеру даже объятия любимого человека становятся лишними. Как попросить паузу и&nbsp;объяснить, что с&nbsp;вами происходит?</p>
+              <dl>
+                <dt>Памятка</dt>
+                <dd class="memo-topic">Как попросить о&nbsp;передышке, если вы устали от&nbsp;прикосновений</dd>
+                <dt>Упражнение · <span class="minutes">8&nbsp;мин</span></dt>
+                <dd class="practice-topic">Как встретиться вечером, когда один соскучился, а&nbsp;другой мечтает побыть один</dd>
+              </dl>
+            </div>
+            <div class="no-match" hidden>
+              <h3>Не нашли такую тему</h3>
+              <p>Попробуйте одно слово, например «сон» или «ревность». Или выберите главу из&nbsp;списка.</p>
+              <button type="button" class="reset-chapters">Листать с&nbsp;первой главы <svg aria-hidden="true"><use href="#arrow"/></svg></button>
+            </div>
+            <div class="leaf-nav" hidden>
+              <label class="picker">
+                Все главы <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
+                <select id="chapter-picker" aria-label="Выбрать главу из оглавления"><option value="">Все главы</option></select>
+              </label>
+              <div class="turns">
+                <button type="button" id="prev-chapter" aria-label="Предыдущая глава"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+                <span class="leaf-count"></span>
+                <button type="button" id="next-chapter" aria-label="Следующая глава"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+              </div>
             </div>
           </div>
+          <p class="sr-only" id="search-status" role="status"></p>
         </div>
-        <p class="sr-only" id="search-status" role="status"></p>
       </div>
     </section>
 
     <section class="chapter practice" id="practice" aria-labelledby="practice-title">
-      <div class="vignette" aria-hidden="true"><svg viewBox="0 0 94 52"><use href="#rings"/></svg></div>
-      <h2 class="metal" id="practice-title">Памятки и&nbsp;упражнения</h2>
-      <div class="practice-copy prose">
-        <p><strong>21&nbsp;памятка.</strong> Под рукой будут слова, чтобы взять паузу в&nbsp;ссоре, список вопросов для врача и&nbsp;план, как поделить ночные подъемы.</p>
-        <p><strong>21&nbsp;упражнение.</strong> Как понять, что с&nbsp;вами пытаются помириться? Как сказать родным, какая помощь вам нужна? На&nbsp;многие задания хватит <span class="nowrap">5–10&nbsp;минут.</span></p>
+      <div class="practice-pair">
+        <div class="practice-copy">
+          <h2 class="metal" id="practice-title">Памятки и&nbsp;упражнения</h2>
+          <div class="prose">
+            <p><strong>21&nbsp;памятка.</strong> Под рукой будут фразы, чтобы взять паузу в&nbsp;ссоре, список вопросов для врача и&nbsp;план, как поделить ночные подъемы.</p>
+            <p><strong>21&nbsp;упражнение.</strong> В&nbsp;главе о&nbsp;свидании есть игра на&nbsp;одиннадцать минут. Выберите вопрос, запишите ответы и&nbsp;попробуйте угадать, что написал партнер.</p>
+            <p>Памятки и&nbsp;упражнения можно скачать в&nbsp;PDF и&nbsp;переслать партнеру.</p>
+          </div>
+        </div>
+        <div class="screens" data-deck>
+          <div class="screen-tabs" role="group" aria-label="Показать экран курса" hidden>
+            <button type="button" aria-pressed="true">Памятка</button>
+            <button type="button" aria-pressed="false">Упражнение</button>
+          </div>
+          <div class="screen-rail">
+            <a href="img/course-memo.jpg" class="capture" data-screen="Памятка к главе 17" aria-label="Увеличить скриншот. Памятка к главе 17">
+              <img src="img/course-memo.jpg" width="780" height="1400" alt="Светлая тема курса. Памятка о свидании после рождения ребенка с кнопками «Скачать PDF» и «Поделиться»" loading="lazy" decoding="async">
+            </a>
+            <a href="img/course-exercise.jpg" class="capture" data-screen="Упражнение к главе 17" aria-label="Увеличить скриншот. Упражнение к главе 17">
+              <img src="img/course-exercise.jpg" width="780" height="1400" alt="Упражнение «Что я еще знаю о тебе, кроме того, как ты укладываешь ребенка?». Вдвоем, одиннадцать минут" loading="lazy" decoding="async">
+            </a>
+          </div>
+        </div>
       </div>
-      <p class="formats">Памятки и&nbsp;упражнения можно скачать в&nbsp;PDF и&nbsp;переслать партнеру.</p>
       <div class="date">
         <img src="img/38.jpg" alt="Аня и Максим смеются, сидя рядом на кровати" loading="lazy" decoding="async">
         <div class="date-copy">
@@ -271,16 +311,19 @@
     <section class="chapter psychologist" id="expert" aria-labelledby="expert-title">
       <div>
         <h2 class="metal" id="expert-title">Комментарии психолога</h2>
+        <div class="prose">
+          <p>На&nbsp;свидании Аня и&nbsp;Максим решают не&nbsp;говорить о&nbsp;сыне. Их&nbsp;хватает на&nbsp;одиннадцать минут. Свидание провалилось?</p>
+          <p>В&nbsp;разборе этой сцены психолог Наталья Кисельникова объясняет, как разговор о&nbsp;ребенке может сблизить родителей.</p>
+          <p>В&nbsp;каждом разборе есть короткий текст <strong>«Для&nbsp;него»</strong>. Его можно переслать партнеру.</p>
+        </div>
         <a class="byline" href="https://n-e-n.ru/eksperty/natalya-kiselnikova/" target="_blank" rel="noopener">
-          <img src="img/natalya-kiselnikova.jpg" alt="" width="76" height="76" loading="lazy">
+          <img src="img/natalya-kiselnikova.jpg" alt="" width="76" height="76" loading="lazy" decoding="async">
           <span><strong>Наталья Кисельникова<svg aria-hidden="true"><use href="#arrow"/></svg></strong>Главный психолог Балансити</span>
         </a>
       </div>
-      <div class="prose">
-        <p class="dilemma">На&nbsp;свидании Аня и&nbsp;Максим решают не&nbsp;говорить о&nbsp;сыне. Их&nbsp;хватает на&nbsp;одиннадцать минут. Свидание провалилось?</p>
-        <p>В&nbsp;разборе этой сцены Наталья предлагает вспомнить, как вам было друг с&nbsp;другом. Можно весь вечер говорить о&nbsp;ребенке и&nbsp;впервые за&nbsp;месяц смеяться вдвоем. Такие комментарии есть в&nbsp;каждой главе.</p>
-        <p>А&nbsp;если трудно начать разговор дома, в&nbsp;каждом разборе есть короткий текст <strong>«Для&nbsp;него»</strong>. Его можно переслать целиком.</p>
-      </div>
+      <a href="img/course-expert.jpg" class="capture" data-screen="Комментарий психолога" aria-label="Увеличить скриншот. Комментарий психолога">
+        <img src="img/course-expert.jpg" width="780" height="1216" alt="Наталья Кисельникова отвечает на вопрос, можно ли на свидании говорить о ребенке. Вверху открыта вкладка «Разбор»" loading="lazy" decoding="async">
+      </a>
     </section>
 
     <section class="chapter consultation" id="consultation" aria-labelledby="consultation-title">
@@ -463,6 +506,16 @@
     </div>
     <p>Продажи открыты<span aria-hidden="true"> · </span><span class="sr-only">. </span>Старт курса <time datetime="2026-12-23">23&nbsp;декабря</time></p>
   </div>
+
+  <dialog id="screens-view" aria-labelledby="screen-name">
+    <div class="viewer-bar">
+      <button type="button" aria-label="Предыдущий скриншот" data-step="-1"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+      <strong id="screen-name" aria-live="polite"></strong>
+      <button type="button" aria-label="Следующий скриншот" data-step="1"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+      <button type="button" aria-label="Закрыть" autofocus><svg aria-hidden="true"><use href="#close"/></svg></button>
+    </div>
+    <div class="viewer-image"><img alt=""></div>
+  </dialog>
 
   <dialog id="order" aria-labelledby="order-title">
     <h2 class="metal" id="order-title">Купить курс</h2>

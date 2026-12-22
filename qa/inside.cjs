@@ -5,7 +5,54 @@ const url = new URL(process.env.QA_URL || 'http://127.0.0.1:' + (process.env.POR
 url.search = '?utm_source=test&promo=demo&yclid=123&ignore=private';
 const viewports = [[320,568],[360,740],[375,667],[390,844],[414,896],[430,932],[480,800],[768,1024],[930,690],[1024,768],[1280,800],[1440,900],[1920,1080]];
 
+async function screens(page) {
+  const viewer = page.locator('#screens-view');
+  const links = page.locator('a[data-screen]');
+  assert.equal(await links.count(),7);
+  const dimensions = await links.locator('img').evaluateAll(async images => Promise.all(images.map(async img => {
+    img.loading='eager';
+    await img.decode();
+    return img.naturalWidth===Number(img.getAttribute('width')) && img.naturalHeight===Number(img.getAttribute('height'));
+  })));
+  assert(dimensions.every(Boolean));
+  assert(await page.locator('#search-screen').isVisible());
+  await links.first().click();
+  for (let i=0;i<7;i++) {
+    assert(await viewer.isVisible());
+    assert.equal(await viewer.locator('img').getAttribute('src'),await links.nth(i).evaluate(a=>a.href));
+    await page.keyboard.press('ArrowRight');
+  }
+  await viewer.locator('[data-step="-1"]').click();
+  assert.equal(await viewer.locator('strong').innerText(),'Комментарий психолога');
+  await page.keyboard.press('Escape');
+  assert(await viewer.isHidden());
+  assert(await links.first().evaluate(a=>a===document.activeElement));
+  await page.setViewportSize({width:390,height:844});
+  const tab = name=>page.getByRole('button',{name,exact:true});
+  await tab('Упражнение').click();
+  await page.waitForSelector('.practice .capture:nth-child(2):not([inert])');
+  await page.locator('[data-screen="Упражнение к главе 17"]').click();
+  assert.equal(await viewer.locator('strong').innerText(),'Упражнение к главе 17');
+  await viewer.locator('[aria-label="Закрыть"]').click();
+  await tab('Памятка').click();
+  await tab('Видео').click();
+  await page.locator('#sample-video').click();
+  await page.waitForFunction(()=>document.querySelector('.reader video').currentTime>0);
+  await tab('Главы').click();
+  await page.locator('#sample-read').click();
+  assert(await page.locator('#read').isVisible());
+  assert(await page.locator('video').evaluate(video=>video.paused));
+  const query = page.locator('#course-query');
+  await query.fill('свидание');
+  assert.equal(await page.locator('.leaf-copy:visible .leaf-number').innerText(),'ГЛАВА 17');
+  await page.locator('#show-chapters').click();
+  assert(await page.locator('#search-screen').isVisible());
+  assert.equal(await query.inputValue(),'');
+  console.log('Seven screenshots, zoom, focus, reading, video and practice screens verified');
+}
+
 async function layout(page) {
+  await page.locator('#show-chapters').click();
   for (const [width,height] of viewports) {
     await page.setViewportSize({width,height});
     const issues = await page.evaluate(async () => {
@@ -14,7 +61,7 @@ async function layout(page) {
       const picker = document.querySelector('#chapter-picker');
       const leaf = document.querySelector('.leaf');
       const initialHeight = leaf.offsetHeight;
-      const scope = '.benefits,.finder,.practice,.psychologist,.consultation';
+      const scope = '.inside,.finder,.practice,.psychologist,.consultation';
       for (let n=1;n<=21;n++) {
         picker.value=String(n);
         picker.dispatchEvent(new Event('change'));
@@ -27,6 +74,7 @@ async function layout(page) {
       }
       for (const section of document.querySelectorAll(scope)) {
         for (const el of section.querySelectorAll('h2,h3,p:not(.sr-only),label,button,dd,dt,a')) {
+          if (el.closest('[inert]')) continue;
           const box = el.getBoundingClientRect();
           if (box.left < -1 || box.right>innerWidth+1 || el.scrollWidth>el.clientWidth+1)
             errors.push(el.outerHTML.slice(0,125));
@@ -132,6 +180,7 @@ async function interactions(page) {
       assert((await button.getAttribute('aria-label')).includes('Послушать'));
     }
   }
+  await page.getByRole('button',{name:'Аудио',exact:true}).click();
   await item('#sample-audio').click();
   await page.waitForFunction(()=>document.querySelector('.reader audio').currentTime>.1);
   assert(await seek.evaluate(el=>el.paused&&!el.hasAttribute('src')));
@@ -163,6 +212,8 @@ async function interactions(page) {
     const errors=[];
     page.on('pageerror',err=>errors.push(err.message));
     page.on('response',resp=>{if(resp.status()>=400) errors.push(resp.status()+' '+resp.url())});
+    await page.goto(url.href);
+    await screens(page);
     await page.goto(url.href);
     await layout(page);
     await interactions(page);

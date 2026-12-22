@@ -72,7 +72,7 @@ async function checkText(page) {
     faces:document.querySelectorAll('.notification li').length,
     price:(document.body.textContent.replace(/\s+/gu,' ').match(/7 000 ₽/g)||[]).length
   }));
-  assert.deepEqual([...new Set(info.txt)].sort(),['Onest','Roboto Serif']);
+  assert.deepEqual([...new Set(info.txt)].sort(),['Onest','Oranienbaum']);
   assert.deepEqual([info.art.length,info.faq,info.faces,info.price],[8,9,11,1]);
   assert.equal(info.book,courseName);
   assert.deepEqual(info.headings.map(clean),[courseHeading]);
@@ -108,15 +108,19 @@ async function action(page, selector) {
   await page.waitForTimeout(70);
 }
 
-async function exercise(browser,w,h) {
-  const page=await visit(browser,w,h);
-  if(w>700) await checkText(page);
-  assert(await page.evaluate(()=>document.fonts.check('700 48px "Roboto Serif"','НС HC')), 'Display font must load');
+async function checkType(page) {
+  assert(await page.evaluate(()=>document.fonts.check('400 48px Oranienbaum','НС HC')), 'Display font must load');
   const display=page.locator('.headline span, main h2, .number, .leaf-copy h3, .date-copy h3, .paper>.turn');
   assert.deepEqual(await display.evaluateAll(nodes=>nodes.filter(n=>{
     const style=getComputedStyle(n);
-    return !style.fontFamily.startsWith('"Roboto Serif"') || style.fontWeight!=='700' || n.scrollWidth>n.clientWidth+1;
-  }).map(n=>n.textContent)),[], 'Heading font and fit at '+w);
+    return !style.fontFamily.startsWith('Oranienbaum') || style.fontWeight!=='400' || n.scrollWidth>n.clientWidth+1;
+  }).map(n=>n.textContent)),[], 'Heading font and fit at '+page.viewportSize().width);
+}
+
+async function exercise(browser,w,h) {
+  const page=await visit(browser,w,h);
+  if(w>700) await checkText(page);
+  await checkType(page);
   assert(!await page.evaluate(()=>performance.getEntriesByType('resource').some(r=>/mp3|mp4/.test(r.name))));
   const get = selector => element(page,selector);
   const click = selector => action(page,selector);
@@ -124,7 +128,8 @@ async function exercise(browser,w,h) {
   const order=await page.evaluate(()=>[...document.querySelectorAll('main section')].map(e=>e.id));
   assert.deepEqual(order,['cover','story','thoughts','research','inside','search','practice','expert','consultation','prologue','questions']);
   assert.equal(await page.locator('.together img').count(),1);
-  assert.equal(await page.locator('#cover button, #thoughts button, #inside button, .cover a, output').count(),0);
+  assert.equal(await page.locator('#cover button, #thoughts button, .cover a, output').count(),0);
+  assert.equal(await page.locator('#inside .capture').count(),3);
   assert.equal(await get('.dock time').getAttribute('datetime'),'2026-12-23');
   assert.match(await get('.dock').innerText(),/Продажи открыты/);
   const seq=await page.evaluate(()=>['#prologue-title','.foreword','.reader-nav','#read h3'].map(sel=>document.querySelector(sel).getBoundingClientRect()));
@@ -217,9 +222,10 @@ async function normal(browser) {
   assert.notEqual(await lit(),before);
   await pg('.figures').evaluate(n=>n.scrollIntoView({behavior:'instant',block:'center'}));
   assert.deepEqual(await page.locator('.number').allTextContents(),['250','37','51']);
-  await pg('.fan').evaluate(n=>n.scrollIntoView({behavior:'instant',block:'center'}));
-  await page.waitForTimeout(150);
-  assert(Number(await pg('.fan').evaluate(el=>el.style.getPropertyValue('--spread')))>.5);
+  await pg('#inside').evaluate(n=>n.scrollIntoView({behavior:'instant',block:'start'}));
+  await page.getByRole('button',{name:'Аудио',exact:true}).click();
+  await page.waitForSelector('#inside .screen-rail figure:nth-child(2):not([inert])');
+  await page.waitForFunction(()=>document.querySelector('#inside .screen-rail').scrollLeft>300);
   for(const selector of ['.foreword figure','#read figure:nth-of-type(4)']) {
     const illustration=pg(selector);
     await illustration.evaluate(n=>n.scrollIntoView({behavior:'instant',block:'center'}));
@@ -276,6 +282,11 @@ async function mobileLayout(browser) {
   assert(ax>.58 && ax<.69 && ay>.4 && ay<.49,'First bubble by Anya’s head');
   assert(metrics.centered && metrics.afterQuote>=90 && metrics.beforeRings>=96);
   log('380×931 thought bubbles, book clearance, paragraph gaps and centered answer checked');
+  for(const [width,height] of [[320,568],[768,1024],[2150,1180]]) {
+    await page.setViewportSize({width,height});
+    await checkType(page);
+  }
+  log('Heading and figure widths checked on small phones, tablets and wide screens');
   await page.close();
 }
 
